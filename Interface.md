@@ -9,7 +9,7 @@ parameter
 
 is formatted as `epsilon`, *`newline`*, `parameter`, *`newline`*.
 
-Conversely, Pakman expects the output of the components to be formatted in a line by line basis.  For example, the output of **simulator**,
+Conversely, Pakman parses the output of components on a line by line basis.  For example, the output of **simulator**,
 
 ```
 simulation_result
