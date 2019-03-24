@@ -29,7 +29,7 @@ from sys import argv, stdout, stderr
 if len(argv) != 3:
     stderr.write("Usage: {} Q_LOW Q_HIGH\n"
             "Sample from a uniform distribution with "
-            "lower bound Q_LOW and upper bound Q_HIGH\n".format(argv[0]));
+            "lower bound Q_LOW and upper bound Q_HIGH\n".format(argv[0]))
 
     exit(1)
 
