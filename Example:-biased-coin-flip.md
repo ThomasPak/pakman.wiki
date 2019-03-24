@@ -1,6 +1,6 @@
-In this example, we will demonstrate how to set up and run an ABC rejection and
-an ABC SMC inference workload with Pakman.  All the code can be found in the
-directory `examples/biased-coin-flip`.
+In this example, we will demonstrate how to set up an ABC rejection workload
+with Pakman.  All the code can be found in the directory
+`examples/biased-coin-flip`.
 
 # Biased coin flip
 
@@ -27,9 +27,9 @@ from sys import argv, stdout, stderr
 
 # Process arguments
 if len(argv) != 3:
-    stderr.write("Usage: {} Q_LOW Q_HIGH\n".format(argv[0]))
-    stderr.write("Sample from a uniform distribution with lower bound\n")
-    stderr.write("Q_LOW and upper bound Q_HIGH\n")
+    stderr.write("Usage: {} Q_LOW Q_HIGH\n"
+            "Sample from a uniform distribution with "
+            "lower bound Q_LOW and upper bound Q_HIGH\n".format(argv[0]));
 
     exit(1)
 
@@ -48,9 +48,8 @@ shell:
 
 ```
 $ python prior-sampler.py
-Usage: examples/biased-coin-flip/prior-sampler.py Q_LOW Q_HIGH
-Sample from a uniform distribution with lower bound
-Q_LOW and upper bound Q_HIGH
+Usage: prior-sampler.py Q_LOW Q_HIGH
+Sample from a uniform distribution with lower bound Q_LOW and upper bound Q_HIGH
 $ python prior-sampler.py 0 1
 0.352768109103
 ```
@@ -59,10 +58,6 @@ We have now emulated how Pakman calls **prior_sampler**.  Whilst running,
 Pakman executes the command
 `python prior-sampler.py 0 1`
 and parses the output (here `0.352768109103`) as a sampled parameter.
-
-Pakman communicates with all the user-provided components using their standard
-input (stdin) and stdout.  Hence, if it works in the shell, it will work with
-Pakman.
 
 ## Simulator
 
@@ -128,10 +123,12 @@ $ python simulator.py heads.txt
 Enter epsilon
 ```
 
-With no further input, **simulator** stalls completely.  The reason for
-this is that it needs to read `epsilon` and a `parameter` from standard input
-(stdin).  We can simply type an epsilon `0` and a parameter `0.5` into the
-terminal directly.
+With no further input, **simulator** stalls completely.  The reason for this is
+that it needs to read `epsilon` and a `parameter` from standard input (stdin).
+We can simply type an epsilon `0` and a parameter `0.5` into the terminal
+directly.  It is important that these are entered on separate lines because
+**simulator** expects this.  Moreover, it is also how Pakman formats the input
+to **simulator**.
 
 ```
 $ python simulator.py heads.txt
@@ -147,12 +144,15 @@ reject                  # stdout
 Comments were added to show where each line was written to.
 
 In this example, **simulator** simulated 20 coin flips with a probability `0.5`
-of falling on heads.  The absolute difference with the observed number of
-heads, `5`, is greater than the tolerance `0`, so it writes `reject` to
-standard output (stdout).
+of falling on heads, resulting in `14` simulated heads.  The absolute
+difference with the observed number of heads, which is `5`, is greater than the
+tolerance `0`, so it writes `reject` to standard output (stdout).
 
-Once again, this process is exactly how Pakman communicates with **simulator**
-when it is running simulations during an inference workload.
+Also here, these steps emulate how Pakman communicates with **simulator**.
+First, Pakman calls `python simulator.py heads.txt`.  Then, Pakman writes an
+epsilon and a parameter (here `0` and `0.5`, respectively) to the stdin of
+**simulator** on separate lines.  Finally, it parses the stdout (here `reject`)
+and interprets the parameter as either being accepted or rejected.
 
 Note that the prompts for user input were written to standard error (stderr),
 and not standard output (stdout).  The reason for this is that Pakman reads
@@ -160,3 +160,48 @@ from the **simulator**'s stdout, so if `Enter epsilon` was written to stdout it
 would try to parse it as the result of the simulation!  The stderr is safely
 ignored however, so we print debugging or information messages there without
 messing up the communication with Pakman.
+
+## Putting it together: ABC rejection
+
+Now that we have both **simulator** and **prior_sampler**, we can run the ABC
+rejection method with Pakman.  In this method, Pakman will repeatedly sample
+from the prior distribution by calling `python prior-sampler 0 1`, delegate
+simulation of sampled parameters and comparison to the observed data to the
+command `python simulator.py heads.txt` and finally print the accepted
+parameters.  These accepted parameters are samples from the approximate
+posterior distribution.
+
+We do this in practice by providing the commands that we ran before in the
+shell to Pakman in the command-line arguments.  We also specify the number of
+parameters to sample from the posterior and the parameter name.  For
+simplicity, we will use the `serial` master here.  The command to run is then:
+
+```
+$ pakman serial rejection --number-accept=10 --epsilon=0 --parameter-names=q \
+    --prior-sampler="python prior-sampler.py 0 1" \
+    --simulator="python simulator.py heads.txt"
+```
+
+We added prompts and info messages to **simulator** in order to see what is
+happening when we run it.  However, when we are running Pakman, we do not want
+these messages to clutter the output of Pakman.  Thus, we add the optional flag
+`--discard-child-stderr`, which tells Pakman to discard the stderr of all child
+processes.
+
+```
+$ pakman serial rejection --number-accept=10 --epsilon=0 --parameter-names=q \
+    --discard-child-stderr \
+    --prior-sampler="python prior-sampler.py 0 1" \
+    --simulator="python simulator.py heads.txt"
+q
+0.289359152997
+0.18141044574
+0.373177600215
+0.258312918986
+0.249666329989
+0.460001668158
+0.311056381728
+0.151502665438
+0.28957701208
+0.3084320893
+```
