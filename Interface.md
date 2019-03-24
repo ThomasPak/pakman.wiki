@@ -15,7 +15,7 @@ Conversely, Pakman parses the output of components on a line by line basis.  For
 simulation_result
 ```
 
-needs to be formatted as `simulation_result`, *`newline`*.  Omitting any newline, including the newline at the end of the output, will result in errors.
+must be formatted as `simulation_result`, *`newline`*.  Omitting any newline, including the newline at the end of the output, will result in errors.
 
 ## Simulator
 
