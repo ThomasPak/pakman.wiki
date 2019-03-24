@@ -1,5 +1,3 @@
-# Interface
-
 This page briefly describes every user-provided component and specifies the format of their input and output.  The input to the components is formatted by Pakman on a line by line basis.  For example, the input to **simulator**,
 
 ```
@@ -17,18 +15,18 @@ simulation_result
 
 must be formatted as `simulation_result`, *`newline`*.  Omitting any newline, including the newline at the end of the output, will result in errors.
 
-## Simulator
+# Simulator
 
 The role of **simulator** is to run a simulation of the model on a given parameter, compare the simulated data with the observed data, and decide whether the parameter was accepted.  The decision to accept or reject the given parameter is done by testing whether the distance between simulated and observed data is below or equal to a given tolerance.
 
-### Input
+## Input
 
 ```
 epsilon
 parameter
 ```
 
-### Output
+## Output
 
 ```
 simulation_result
@@ -37,74 +35,74 @@ simulation_result
 * If the parameter is accepted, `simulation_result` must be `1`, `accept` or `accepted`.
 * If the parameter is rejected, `simulation_result` must be `0`, `reject` or `rejected`.
 
-### Example
+## Example
 
 TODO: Insert example from guided example.
 
-## Prior_sampler
+# Prior_sampler
 
 The role of **prior_sampler** is to sample a parameter from the prior distribution.
 
-### Input
+## Input
 
 None.
 
-### Output
+## Output
 
 ```
 parameter
 ```
 
-### Example
+## Example
 
 TODO: Insert example from guided example.
 
-## Perturber
+# Perturber
 
 The role of **perturber** is to perturb a given parameter.  The perturbation distribution may depend on the given generation `generation_t`.
 
-### Input
+## Input
 
 ```
 generation_t
 parameter
 ```
 
-### Output
+## Output
 
 ```
 perturbed_parameter
 ```
 
-### Example
+## Example
 
 TODO: Insert example from guided example.
 
-## Prior_pdf
+# Prior_pdf
 
 The role of **prior_pdf** is to output the probability density of the prior distribution at a given parameter.
 
-### Input
+## Input
 
 ```
 parameter
 ```
 
-### Output
+## Output
 
 ```
 prior_probability_density
 ```
 
-### Example
+## Example
 
 TODO: Insert example from guided example.
 
-## Perturbation_pdf
+# Perturbation_pdf
 
 The role of **perturbation_pdf** is to output the probability density at a given parameter of the perturbation distributions centred at each parameter of the current population.  The perturbation distribution may depend on the given generation `generation_t`.
 
-### Input
+## Input
 
 ```
 generation_t
@@ -115,7 +113,7 @@ parameter_2
 parameter_N
 ```
 
-### Output
+## Output
 
 ```
 perturbation_probability_density_1
@@ -126,19 +124,19 @@ perturbation_probability_density_N
 
 The probability densities must be formatted as floating-point numbers.
 
-### Example
+## Example
 
 TODO: Insert example from guided example.
 
-## Generator
+# Generator
 
 The role of **generate** is to output a list of parameter to simulate in the parameter sweep algorithm.
 
-### Input
+## Input
 
 None.
 
-### Output
+## Output
 
 ```
 parameter_1
@@ -147,6 +145,6 @@ parameter_2
 parameter_N
 ```
 
-### Example
+## Example
 
 TODO: Insert example from guided example.
