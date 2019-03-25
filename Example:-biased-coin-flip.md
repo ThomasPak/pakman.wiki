@@ -29,7 +29,7 @@ from sys import argv, stdout, stderr
 if len(argv) != 3:
     stderr.write("Usage: {} Q_LOW Q_HIGH\n"
             "Sample from a uniform distribution with "
-            "lower bound Q_LOW and upper bound Q_HIGH\n".format(argv[0]))
+            "lower bound Q_LOW and upper bound Q_HIGH\n".format(argv[0]));
 
     exit(1)
 
@@ -189,10 +189,13 @@ these messages to clutter the output of Pakman.  Thus, we add the optional flag
 processes.
 
 ```
-$ pakman serial rejection --number-accept=10 --epsilon=0 --parameter-names=q \
+$ pakman serial rejection \
     --discard-child-stderr \
-    --prior-sampler="python prior-sampler.py 0 1" \
-    --simulator="python simulator.py heads.txt"
+    --number-accept=10 \
+    --epsilon=0 \
+    --parameter-names=p \
+    --simulator="python simulator.py heads.txt" \
+    --prior-sampler="python prior-sampler.py 0 1"
 q
 0.289359152997
 0.18141044574
@@ -205,3 +208,12 @@ q
 0.28957701208
 0.3084320893
 ```
+
+This example, as well as an example of an ABC SMC workload, can be run by going
+to the directory `examples/biased-coin-flip` and executing the script
+`run-python-example.sh`.  In addition, an equivalent set of executable
+components to perform the tasks was written in C++, also found in
+`examples/biased-coin-flip`.  They can be similarly tested by executing
+`run-cpp-example.sh`.  When given an optional integer argument `N` to these
+scripts, they will run the ABC methods until `N` accepted parameters have been
+reached and plot a histogram of the results.
