@@ -166,7 +166,7 @@ messing up the communication with Pakman.
 Now that we have both **simulator** and **prior_sampler**, we can run the ABC
 rejection method with Pakman.  In this method, Pakman will repeatedly sample
 from the prior distribution by calling `python prior-sampler 0 1`, delegate
-simulation of sampled parameters and comparison to the observed data to the
+simulation of sampled parameters and comparison with the observed data to the
 command `python simulator.py heads.txt` and finally print the accepted
 parameters.  These accepted parameters are samples from the approximate
 posterior distribution.
