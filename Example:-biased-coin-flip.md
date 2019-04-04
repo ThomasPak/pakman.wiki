@@ -8,10 +8,10 @@ while going through this example.
 Suppose we have a biased coin that lands on heads with probability `q` and on
 tails with probability `1 - q`.  We do not know what this probability `q` is,
 but we can perform an experiment to see what values of `q` are more or less
-likely.
+likely.  Hence, the parameter we want to infer is `q`.
 
-We flip the coin 20 times and observe heads 5 times.  Thus, the parameter we
-want to infer is `q` and the observed data is `5`.
+We flip the coin 20 times and observe heads 5 times.  Therefore, the observed
+data is `5`.
 
 ## Prior_sampler
 
