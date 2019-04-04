@@ -1,7 +1,7 @@
 In this example, we will demonstrate how to set up an ABC rejection workload
 with Pakman.  All the code can be found in the directory
-`examples/biased-coin-flip` and you are encouraged to try the command-line
-examples as you go through the example.
+`examples/biased-coin-flip` and you are encouraged to try the terminal commands
+while going through this example.
 
 # Biased coin flip
 
