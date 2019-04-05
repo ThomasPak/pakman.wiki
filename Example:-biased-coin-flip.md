@@ -1,25 +1,103 @@
 In this example, we will demonstrate how to set up an ABC rejection workload
 with Pakman.  All the code can be found in the directory
 `examples/biased-coin-flip` and you are encouraged to try the terminal commands
-while going through this example.
+as you go through the example.
 
-# Biased coin flip
+# Introduction
 
 Suppose we have a biased coin that lands on heads with probability `q` and on
 tails with probability `1 - q`.  We do not know what this probability `q` is,
 but we can perform an experiment to see what values of `q` are more or less
-likely.  Hence, the parameter we want to infer is `q`.
+likely.  Hence, the parameter we want to infer is `q` and the data that we
+observe in an experiment is the number of heads `x`.
 
-We flip the coin 20 times and observe heads 5 times.  Therefore, the observed
-data is `5`.
+## Model
+
+If we fix a value for `q`, say `q*`, we can simulate coin flips *in silico* by
+drawing 20 random numbers uniformly distributed between 0 and 1, and counting
+the number of random numbers that are below `q*`.  This number then corresponds
+to the number of simulated heads.
+
+This type of stochastic process is an example of a [Bernoulli
+process](https://en.wikipedia.org/wiki/Bernoulli_process). Therefore, we can
+derive that that the outcome (number of heads) obeys a [binomial
+distribution](https://en.wikipedia.org/wiki/Binomial_distribution).  We know
+the analytical likelihood in this simple example, so it is not actually
+necessary to use an ABC method for Bayesian inference.  However, it is useful
+to demonstrate the ABC rejection method on a problem where we know its
+analytical solution so that we can compare the numerical and analytical
+results.
+
+## Distance function
+
+In order to perform the ABC rejection method, we need to be able to compare the
+observed data `x0` with the simulated data `x*`.  Concretely, we need a
+distance function that takes `x0` and `x*` as arguments and quantifies how
+different `x0` and `x*` are.  In our case, we define the distance function as
+`d(x0, x*) = abs(x0 - x*)`, where `abs` is the absolute value function.
+
+## Prior distribution
+
+We consider all possible values of `q` equally likely prior to running the
+experiment, hence the prior distribution is a uniform distribution on the
+domain `[0, 1]`. 
+
+## ABC rejection method
+
+Given a tolerance `epsilon` and an observed number of heads `x0`, the ABC
+rejection method consists of the following concrete steps:
+
+1. Sample a candidate parameter `q*` uniformly from `[0, 1]`.
+2. Simulate 20 coin flips with the probability of heads `q*` and count the
+   number of simulated heads `x*`.
+3. - If `abs(x0 - x*) <= epsilon`, accept `q*`.
+   - Else, reject `q*`.
+4. Repeat steps 1-3 until the desired number of accepted parameters has been
+   reached.
+
+The accepted parameters constitute the final output of the ABC rejection
+method.  These parameters are samples from the approximate posterior
+distribution.
+
+# Implementation
+
+For general ABC rejection inference problems, the structure of the algorithm
+remains the same.  However, the model, distance function and prior distribution
+are problem-specific.  Likewise, the way in which parameters and data are
+represented depends on the problem.
+
+There are two key features that make Pakman's modular framework adaptable to
+any problem.  First of all, all problem-specific actions are performed by
+executables (or components) that are provided to Pakman by the user.  Secondly,
+these components communicate with Pakman through standard input and output
+using a rigorously defined text interface.
+
+Because Pakman calls external executables for problem-specific parts of the ABC
+rejection algorithm, there are no restrictions on the model, distance function
+or prior distribution.  In addition, the user has complete freedom on how to
+implement the components.
+
+Furthermore, the text interface provides convenience, because the user can test
+components in the shell before using it with Pakman, as well as the freedom to
+represent parameters however the user wants to.  The only constraint on
+parameters is that they fit on a single, unbroken line with arbitrary length.
+In other words, parameters cannot contain any newline characters.
+
+The issue of how to represent simulated and observed data in Pakman is
+sidestepped by combining the tasks of simulation and data comparison in a
+single executable (see below under `simulator`).
+
+We will now demonstrate these concepts by implementing a `prior_sampler` to
+perform step 1 of the ABC rejection method, and `simulator` to performs steps 2
+and 3.  In this example, we have flipped the coin 20 times and observed heads 5
+times (`x0 = 5`).
 
 ## Prior_sampler
 
-If we consider all possible values of `q` equally likely prior to running the
-experiment, then the prior distribution is a uniform distribution on the domain
-0 to 1.  Therefore, we construct **prior_sampler** as a program that samples a
-random number from a uniform distribution and writes it to standard output
-(stdout).  We implement this in the Python script `prior-sampler.py` as
+As mentioned before, the prior distribution is a uniform distribution on the
+domain 0 to 1.  Therefore, we construct **prior_sampler** as a program that
+samples a random number from a uniform distribution and writes it to standard
+output (stdout).  We implement this in the Python script `prior-sampler.py` as
 follows:
 
 ```Python
@@ -64,9 +142,10 @@ and parses the output (here `0.352768109103`) as a sampled parameter.
 
 Our **simulator** needs to perform three distinct tasks:
 
-* Run a simulation with a given parameter.
-* Read a data file containing the observed data.
-* Compare the simulated and observed data.
+- Run a simulation with a given candidate parameter `q*` to get the simulated
+  data `x*`.
+- Read a data file containing the observed data `x0`.
+- Compare the simulated and observed data and accept if sufficiently similar.
 
 We specify the name of the data file containing the observed data as a
 command-line argument to **simulator**.  The Python script `simulator.py` is:
