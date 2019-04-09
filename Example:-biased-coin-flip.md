@@ -1,7 +1,12 @@
 In this example, we will demonstrate how to set up an ABC rejection workload
-with Pakman.  All the code can be found in the directory
-`examples/biased-coin-flip` and you are encouraged to try the terminal commands
-as you go through the example.
+with Pakman.  We assume that you have already built Pakman.  If this is not the
+case, see
+[README.md](https://github.com/ThomasPak/pakman/blob/master/README.md) for
+instructions.
+
+All the example code can be found in the directory `examples/biased-coin-flip`
+under the **build directory** and you are encouraged to try out the terminal
+commands as you go through the example.
 
 # Introduction
 
@@ -133,19 +138,44 @@ $ python prior-sampler.py 0 1
 0.352768109103
 ```
 
-We have now emulated how Pakman calls **prior_sampler**.  Whilst running,
-Pakman executes the command
-`python prior-sampler.py 0 1`
-and parses the output (here `0.352768109103`) as a sampled parameter.
+This is very similar to how Pakman works: during execution, Pakman executes the
+command `python prior-sampler.py 0 1` and saves the standard output (in this
+case `0.352768109103`).
+
+The string `0.352768109103` is a text representation of the sampled parameter.
+Pakman does not attempt to further interpret or process the string; it only
+cares about receiving a single line of text from the **prior_sampler** that it
+can pass on to other user-provided components.  It is the responsibility of
+those other components to then interpret the string, as we will see in the
+`simulator`.
 
 ## Simulator
 
-Our **simulator** needs to perform three distinct tasks:
+The **prior_sampler** executable performs step 1 of the ABC rejection
+algorithm.  The **simulator** on the other hand performs steps 2 and 3 of the
+algorithm.  We decided to combine these tasks into a single executable to
+reduce the required bandwidth; no data, simulated or observed, is ever seen by
+Pakman.  Rather, it is used internally by the **simulator** to check whether it
+is sufficiently similar to the observed data.  The **simulator** only needs to
+communicate a binary choice between acceptance and rejection to Pakman.
 
-- Run a simulation with a given candidate parameter `q*` to get the simulated
-  data `x*`.
-- Read a data file containing the observed data `x0`.
-- Compare the simulated and observed data and accept if sufficiently similar.
+An additional benefit of this approach is that it supports ABC methods with a
+tight coupling between simulation and data comparison.  For example, early
+rejection methods compute intermediate values for the distance between observed
+and simulated data and stop the simulation as soon as it becomes clear that the
+distance will exceed the tolerance, instead of simulating until completion.
+
+Because Pakman does not see any data, it is the responsibility of the
+**simulator** to retrieve the observed data.  In our case, we chose to save the
+observed data in a file that the **simulator** reads from.
+
+Thus, our **simulator** needs to perform three distinct tasks:
+
+- Run a repeated coin flip simulation with a given probability of heads `q*` to
+  obtain the simulated number of heads `x*`.
+- Read a data file containing the observed number of heads `x0`.
+- Calculate the absolute difference of the simulated and observed data and
+  accept if it is lower than the tolerance.
 
 We specify the name of the data file containing the observed data as a
 command-line argument to **simulator**.  The Python script `simulator.py` is:
@@ -203,12 +233,11 @@ $ python simulator.py heads.txt
 Enter epsilon
 ```
 
-With no further input, **simulator** stalls completely.  The reason for this is
-that it needs to read `epsilon` and a `parameter` from standard input (stdin).
-We can simply type an epsilon `0` and a parameter `0.5` into the terminal
-directly.  It is important that these are entered on separate lines because
-**simulator** expects this.  Moreover, it is also how Pakman formats the input
-to **simulator**.
+With no further input, **simulator** simply stalls.  The reason for this is
+that it needs to read a tolerance and a parameter from standard input (stdin).
+As an example, we enter the tolerance `0` and the parameter `0.5` into the
+terminal.  It is important that these are entered on separate lines because the
+interface specifies that they are on separate lines.
 
 ```
 $ python simulator.py heads.txt
@@ -228,52 +257,75 @@ of falling on heads, resulting in `14` simulated heads.  The absolute
 difference with the observed number of heads, which is `5`, is greater than the
 tolerance `0`, so it writes `reject` to standard output (stdout).
 
-Also here, these steps emulate how Pakman communicates with **simulator**.
-First, Pakman calls `python simulator.py heads.txt`.  Then, Pakman writes an
-epsilon and a parameter (here `0` and `0.5`, respectively) to the stdin of
-**simulator** on separate lines.  Finally, it parses the stdout (here `reject`)
-and interprets the parameter as either being accepted or rejected.
+Also here, going through this process is analogous to how Pakman communicates
+with **simulator**.  First, Pakman calls `python simulator.py heads.txt`.
+Then, Pakman writes an epsilon and a parameter (here `0` and `0.5`,
+respectively) to the stdin of **simulator** on separate lines.  Finally, it
+parses the stdout (here `reject`) and interprets the parameter as either being
+accepted or rejected.
 
 Note that the prompts for user input were written to standard error (stderr),
 and not standard output (stdout).  The reason for this is that Pakman reads
 from the **simulator**'s stdout, so if `Enter epsilon` was written to stdout it
 would try to parse it as the result of the simulation!  The stderr is safely
-ignored however, so we print debugging or information messages there without
-messing up the communication with Pakman.
+ignored however, so we can print prompts and debugging messages there without
+interfering with the communication to Pakman.
 
-## Putting it together: ABC rejection
+# Running Pakman serially
 
-Now that we have both **simulator** and **prior_sampler**, we can run the ABC
-rejection method with Pakman.  In this method, Pakman will repeatedly sample
-from the prior distribution by calling `python prior-sampler 0 1`, delegate
-simulation of sampled parameters and comparison with the observed data to the
-command `python simulator.py heads.txt` and finally print the accepted
-parameters.  These accepted parameters are samples from the approximate
-posterior distribution.
+Now that we have both **simulator** and **prior_sampler**, we have enough to
+run the ABC rejection method with Pakman.  In this method, Pakman will
+repeatedly sample from the prior distribution by calling `python prior-sampler
+0 1`, delegate simulation and data comparison to the command `python
+simulator.py heads.txt` and finally print the accepted parameters.  These
+accepted parameters are samples from the approximate posterior distribution.
 
-We do this in practice by providing the commands that we ran before in the
-shell to Pakman in the command-line arguments.  We also specify the number of
-parameters to sample from the posterior and the parameter name.  For
-simplicity, we will use the `serial` master here.  The command to run is then:
+The general usage of Pakman is as follows (where `build` is the build
+directory):
 
 ```
-$ pakman serial rejection --number-accept=10 --epsilon=0 --parameter-names=q \
-    --prior-sampler="python prior-sampler.py 0 1" \
-    --simulator="python simulator.py heads.txt"
+$ build/src/pakman --help
+Usage: pakman <master> <controller> <required args>... [optional args]...
+...
 ```
 
-We added prompts and info messages to **simulator** in order to see what is
-happening when we run it.  However, when we are running Pakman, we do not want
-these messages to clutter the output of Pakman.  Thus, we add the optional flag
-`--discard-child-stderr`, which tells Pakman to discard the stderr of all child
-processes.
+The *master* is concerned with how the **simulator** is executed; the `serial`
+master runs all simulations sequentially, while the `mpi` master parallelizes
+instances of the **simulator** using MPI.  In this section, we will use the
+`serial` master.
+
+The *controller* on the other hand determines which inference algorithm is used
+and is independent of the `master`.  In our case, we want to use `rejection` to
+select the ABC rejection controller.
+
+We must provide a **simulator** command and a **prior_sampler** command to
+Pakman, as well as the desired number of accepted parameters, the parameter
+names and the tolerance.  We do this by providing the commands that we ran
+before in the shell to Pakman in the command-line arguments.  In this section,
+we will use the `serial` master.  The example command to run is then:
+
+```
+$ pakman serial rejection \
+    --number-accept=10 \
+    --epsilon=0 \
+    --parameter-names=q \
+    --simulator="python simulator.py heads.txt" \
+    --prior-sampler="python prior-sampler.py 0 1" 
+```
+
+If you run this command, you will see that the terminal gets flooded with
+messages.  The reason for this is that we added prompts and info messages to
+**simulator** in order to see what is happening when we run it.  However, when
+we are running Pakman, we do not want these messages to clutter the output of
+Pakman.  Thus, we add the optional flag `--discard-child-stderr`, which tells
+Pakman to discard the stderr of all child processes.
 
 ```
 $ pakman serial rejection \
     --discard-child-stderr \
     --number-accept=10 \
     --epsilon=0 \
-    --parameter-names=p \
+    --parameter-names=q \
     --simulator="python simulator.py heads.txt" \
     --prior-sampler="python prior-sampler.py 0 1"
 q
@@ -290,10 +342,10 @@ q
 ```
 
 This example, as well as an example of an ABC SMC workload, can be run by going
-to the directory `examples/biased-coin-flip` and executing the script
+to the directory `build/examples/biased-coin-flip` and executing the script
 `run-python-example.sh`.  In addition, an equivalent set of executable
 components to perform the tasks was written in C++, also found in
-`examples/biased-coin-flip`.  They can be similarly tested by executing
+`build/examples/biased-coin-flip`.  They can be similarly tested by executing
 `run-cpp-example.sh`.  When given an optional integer argument `N` to these
 scripts, they will run the ABC methods until `N` accepted parameters have been
 reached and plot a histogram of the results.
