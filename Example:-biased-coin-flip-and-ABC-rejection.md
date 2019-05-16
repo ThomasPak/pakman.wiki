@@ -72,21 +72,25 @@ are problem-specific.  Likewise, the way in which parameters and data are
 represented depends on the problem.
 
 There are two key features that make Pakman's modular framework adaptable to
-any problem.  First of all, all problem-specific actions are performed by
-executables (or components) that are provided to Pakman by the user.  Secondly,
-these components communicate with Pakman through standard input and output
-using a rigorously defined text interface.
+any problem.  First of all, all problem-specific tasks are performed by **user
+executables** that are provided to Pakman by the user.  Secondly, these user
+executables communicate with Pakman through standard input and output using a
+rigorously defined text interface.  For a detailed documentation of the user
+executable interface, see
+[here](https://github.com/ThomasPak/pakman/wiki/User-executable-interface).
 
-Because Pakman calls external executables for problem-specific parts of the ABC
-rejection algorithm, there are no restrictions on the model, distance function
-or prior distribution.  In addition, the user has complete freedom on how to
-implement the components.
+Conceptually, these user executables serve the same purpose as *functions* in
+programming languages; they accept an input, perform a computational task and
+return an output.  However, because Pakman calls executables instead of
+functions, there are no restrictions on the implementation of the model,
+distance function or prior sampler.  The user can make use of any programming
+language, scripting language, software package or library that they wish.
 
 Furthermore, the text interface provides convenience, because the user can test
-components in the shell before using it with Pakman, as well as the freedom to
-represent parameters however the user wants to.  The only constraint on
-parameters is that they fit on a single, unbroken line with arbitrary length.
-In other words, parameters cannot contain any newline characters.
+user executables in the shell before using it with Pakman. It also gives users
+the freedom to represent parameters however they want.  The only constraint on
+parameters is that they fit on a single, unbroken line.  In other words,
+parameters cannot contain any newline characters.
 
 The issue of how to represent simulated and observed data in Pakman is
 sidestepped by combining the tasks of simulation and data comparison in a
@@ -145,8 +149,8 @@ case `0.352768109103`).
 The string `0.352768109103` is a text representation of the sampled parameter.
 Pakman does not attempt to further interpret or process the string; it only
 cares about receiving a single line of text from the **prior_sampler** that it
-can pass on to other user-provided components.  It is the responsibility of
-those other components to then interpret the string, as we will see in the
+can pass on to other user executables.  It is the responsibility of those other
+user executables to then interpret the string, as we will see in the
 `simulator`.
 
 ## Simulator
@@ -290,7 +294,7 @@ Usage: pakman <master> <controller> <required args>... [optional args]...
 ```
 
 The *master* is concerned with how the **simulator** is executed; the `serial`
-master runs all simulations sequentially, while the `mpi` master parallelizes
+master runs all simulations sequentially, while the `mpi` master parallelises
 instances of the **simulator** using MPI.  In this section, we will use the
 `serial` master.
 
@@ -341,11 +345,17 @@ q
 0.3084320893
 ```
 
-This example, as well as an example of an ABC SMC workload, can be run by going
-to the directory `build/examples/biased-coin-flip` and executing the script
-`run-python-example.sh`.  In addition, an equivalent set of executable
-components to perform the tasks was written in C++, also found in
+The Python scripts for this example can be found in the directory
+`build/examples/biased-coin-flip`.  The script
+`run-python-abc-rejection-serial-example.sh` will run the above command and
+save the accepted parameters in a text file.  The accepted parameters are then
+plotted in a histogram, alongside the analytical solution.
+
+In addition, an equivalent set of user executables was written in C++ that
+perform same the tasks, and are also found in
 `build/examples/biased-coin-flip`.  They can be similarly tested by executing
-`run-cpp-example.sh`.  When given an optional integer argument `N` to these
-scripts, they will run the ABC methods until `N` accepted parameters have been
-reached and plot a histogram of the results.
+`run-cpp-abc-rejection-serial-example.sh`.
+
+By default, these scripts will only generate 10 accepted parameters.  When you
+call them with an optional integer argument `N`, they will run ABC rejection
+until `N` accepted parameters have been obtained.
