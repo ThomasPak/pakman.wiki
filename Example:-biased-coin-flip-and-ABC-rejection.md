@@ -359,3 +359,7 @@ perform same the tasks, and are also found in
 By default, these scripts will only generate 10 accepted parameters.  When you
 call them with an optional integer argument `N`, they will run ABC rejection
 until `N` accepted parameters have been obtained.
+
+# Running Pakman with MPI
+
+% Coming soon!
