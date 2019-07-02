@@ -179,8 +179,8 @@ data to a file that the **simulator** reads from.
 
 Thus, our **simulator** will perform three discrete tasks:
 
-- Run a repeated coin flip simulation with a given probability of heads `q*` to
-  obtain the simulated number of heads `x*`.
+- Simulate 20 coin flips with a given probability of heads `q*` to obtain the
+  simulated number of heads `x*`.
 - Read a data file containing the observed number of heads `x0`.
 - Calculate the absolute difference of the simulated and observed data and
   accept if it is lower than the tolerance.
