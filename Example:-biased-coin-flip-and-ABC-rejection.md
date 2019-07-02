@@ -16,12 +16,17 @@ but we can perform an experiment to see what values of `q` are more or less
 likely.  Hence, the parameter we want to infer is `q` and the data that we
 observe in an experiment is the number of heads `x`.
 
+As an example, suppose that we flip a coin 20 times and it lands on heads 5
+times.  The *observed* data, which we denote as `x0`, is therefore equal to 5
+(`x0 = 5`).
+
 ## Model
 
-If we fix a value for `q`, say `q*`, we can simulate coin flips *in silico* by
-drawing 20 random numbers uniformly distributed between 0 and 1, and counting
-the number of random numbers that are below `q*`.  This number then corresponds
-to the number of simulated heads.
+If we make a particular guess for the value of `q` (we denote our guess by
+`q*`), we can simulate coin flips *in silico* by drawing random numbers
+uniformly distributed between 0 and 1, and counting the number of random
+numbers that are below `q*`.  The number of times that the random numbers fall
+below `q*` is the *simulated* data, which we denote as `x*`.
 
 This type of stochastic process is an example of a [Bernoulli
 process](https://en.wikipedia.org/wiki/Bernoulli_process). Therefore, we can
@@ -30,26 +35,26 @@ distribution](https://en.wikipedia.org/wiki/Binomial_distribution).  We know
 the analytical likelihood in this simple example, so it is not actually
 necessary to use an ABC method for Bayesian inference.  However, it is useful
 to demonstrate the ABC rejection method on a problem where we know its
-analytical solution so that we can compare the numerical and analytical
-results.
+analytical solution so that we can compare the numerical and analytical results
+and check that our implementation works as expected.
 
 ## Distance function
 
 In order to perform the ABC rejection method, we need to be able to compare the
 observed data `x0` with the simulated data `x*`.  Concretely, we need a
 distance function that takes `x0` and `x*` as arguments and quantifies how
-different `x0` and `x*` are.  In our case, we define the distance function as
-`d(x0, x*) = abs(x0 - x*)`, where `abs` is the absolute value function.
+different `x0` and `x*` are.  In this example, we define the distance function
+as `d(x0, x*) = abs(x0 - x*)`, where `abs` is the absolute value function.
 
 ## Prior distribution
 
 We consider all possible values of `q` equally likely prior to running the
-experiment, hence the prior distribution is a uniform distribution on the
-domain `[0, 1]`. 
+experiment, hence the prior distribution is the uniform distribution on the
+domain `[0, 1]`, also known as the standard uniform distribution.
 
 ## ABC rejection method
 
-Given a tolerance `epsilon` and an observed number of heads `x0`, the ABC
+Given a tolerance `epsilon` and the observed number of heads `x0`, the ABC
 rejection method consists of the following concrete steps:
 
 1. Sample a candidate parameter `q*` uniformly from `[0, 1]`.
@@ -98,8 +103,7 @@ single executable (see below under `simulator`).
 
 We will now demonstrate these concepts by implementing a `prior_sampler` to
 perform step 1 of the ABC rejection method, and `simulator` to performs steps 2
-and 3.  In this example, we have flipped the coin 20 times and observed heads 5
-times (`x0 = 5`).
+and 3.
 
 ## Prior_sampler
 
