@@ -32,9 +32,9 @@ distribution (we have defined these already in [Example: biased coin flip and
 ABC
 rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection)).
 In addition, the ABC SMC method introduces two additional problem-specific
-components; a **perturber** and the calculation of parameter weights.
+components; a **perturbation kernel** and the calculation of parameter weights.
 
-## Perturber
+## Perturbation kernel
 
 At every generation in the ABC SMC method, populations from the previous
 population are "perturbed" to obtain candidate parameters for the next
@@ -44,17 +44,23 @@ space.  In this example, we sample from a normal distribution that is centred
 on the source parameter with a standard deviation of `0.1`.
 
 We have used a constant perturbation kernel, but in the general case the
-perturbation kernel may be different at each generation.
+perturbation kernel may be different depending on the generation.
 
 ## Parameter weights
 
-After sampling a new population, ever parameter is assigned a weight based on
-the probability density of the prior distribution and the perturbation kernel.
-The parameters to be perturbed in the next generation are then chosen from the
-population based on these weights.  In order to calculate these weights, Pakman
-thus needs to be able to evaluate these probability density functions.
+After sampling a new parameter population, every parameter is assigned a weight
+based on the probability density of the prior distribution and the perturbation
+kernel.  The parameters to be perturbed in the next generation are then chosen
+from the population based on these weights.  In order to calculate these
+weights, Pakman thus needs to be able to evaluate these probability density
+functions.
 
 # Implementation
+
+In order to perform the problem-specific task of sampling from the perturbation
+kernel, we introduce the user executable **perturber**.  Moreover, evaluating
+the prior distribution and the perturbation kernel are separate tasks, so they
+are performed by different user executables.
 
 ## Prior_pdf
 
@@ -176,9 +182,9 @@ Generation: 0   # stderr
 When evaluating the weight of a new parameter, we need to evaluate the
 perturbation kernel centred on each parameter of the previous population.
 Hence, we need `N` evaluations per new parameter (where `N` is the population
-size), hence `N**2` evaluations per generation.  In order to avoid having to
-call perturbation_pdf that many times, we let the user executable return `N`
-evaluations per execution.  As implemented in `prior-perturbation.pdf`:
+size), and therefore `N**2` evaluations per generation.  In order to avoid
+having to call perturbation_pdf that many times, we let the user executable
+return `N` evaluations per execution.  As implemented in `perturbation-pdf.py`:
 
 ```Python
 from numpy import pi, sqrt, exp
@@ -214,8 +220,7 @@ for line in stdin:
     stdout.write("{}\n".format(pdf))
 ```
 
-Printing stdin and stdout in the same terminal quickly becomes messy in this
-example, so we provide stdin in the form of a regular file.
+And we test the script as follows:
 
 ```
 $ python perturbation-pdf.py 0.1
@@ -290,8 +295,8 @@ which validates our implementation.
 
 ![Biased coin ABC SMC histogram](images/biased-coin-flip-smc-histogram.png)
 
-To use ABC SMC with the `mpi` master, simply follow the same steps as in
-[Example: biased coin flip and ABC
+To use ABC SMC with the `mpi` master, follow the example in [Example: biased
+coin flip and ABC
 rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection).
 The choice of master and controller are independent, so you can use any
 controller with both the `serial` master and the `mpi` master.
