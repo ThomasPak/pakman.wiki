@@ -374,7 +374,7 @@ until `N` accepted parameters have been obtained.  We ran the ABC rejection
 algorithm for `N = 10000` and obtained the following histogram.  The histogram
 closely follows the analytical posterior, which validates our implementation.
 
-![Biased coin histogram](images/biased-coin-flip-histogram.png)
+![Biased coin ABC rejection histogram](images/biased-coin-flip-rejection-histogram.png)
 
 # Running Pakman with MPI
 

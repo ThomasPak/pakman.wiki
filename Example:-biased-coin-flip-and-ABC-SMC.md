@@ -235,3 +235,63 @@ Enter parameters    # stderr
 > Comments were added to show to which device (stdin, stdout or stderr) each
 > line was written to.  Note that we need to give the terminal end-of-file
 > signals using \<CTRL-D\>, else the script keeps waiting for input.
+
+# Running the ABC SMC method
+
+With the prior_pdf, perturber, and perturbation_pdf in place, in addition to
+the simulator and prior_sampler from [Example: biased coin flip and ABC
+rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection),
+we are now ready to run the ABC SMC method on the biased coin problem.  All the
+Python scripts can be found in the directory `build/examples/biased-coin-flip`.
+
+Since we want to use the ABC SMC method, we have to specify the `smc` controller
+when calling Pakman.  In addition, we need to specify the user executables
+specific to the ABC SMC methods.  Furthermore, we choose the tolerance series
+`epsilon0 = 2, epsilon1 = 1, epsilon2 = 0` such that the target tolerance is
+`0`.  The example command is then:
+
+```
+$ ../../src/pakman serial smc \
+    --discard-child-stderr \
+    --population-size=10 \
+    --epsilons=2,1,0 \
+    --parameter-names=q \
+    --simulator="python simulator.py heads.txt" \
+    --prior-sampler="python prior-sampler.py 0 1" \
+    --perturber="python perturber.py 0.1" \
+    --prior-pdf="python prior-pdf.py 0 1" \
+    --perturbation-pdf="python perturbation-pdf.py 0.1"
+q
+0.194577975809
+0.33860352192
+0.140185511767
+0.401193271691
+0.190937393116
+0.382306530976
+0.268750572038
+0.387192072434
+0.324594687632
+0.243756807329
+```
+
+> Since we are in the directory `build/examples/biased-coin-flip`, the relative
+> path to the Pakman executable is `../../src/pakman`.
+
+The script `run-python-abc-smc-serial-example.sh` runs this example, and plots
+the results using `plot-histogram.py`, similarly to the ABC rejection method.
+We have also implemented an equivalent set of user executables in C++, which
+are used in the script `run-cpp-abc-smc-serial-example.sh`.
+
+By default, these scripts will use a population size of 10.  When you call them
+with an optional integer argument `N`, they will run ABC SMC with a population
+size of `N`.  We ran the ABC SMC algorithm for `N = 10000` and obtained the
+following histogram.  The histogram closely follows the analytical posterior,
+which validates our implementation.
+
+![Biased coin ABC SMC histogram](images/biased-coin-flip-smc-histogram.png)
+
+To use ABC SMC with the `mpi` master, simply follow the same steps as in
+[Example: biased coin flip and ABC
+rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection).
+The choice of master and controller are independent, so you can use any
+controller with both the `serial` master and the `mpi` master.
