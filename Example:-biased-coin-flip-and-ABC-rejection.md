@@ -53,7 +53,7 @@ We consider all possible values of `q` equally likely prior to running the
 experiment, hence the prior distribution is the uniform distribution on the
 domain `[0, 1]`, also known as the standard uniform distribution.
 
-## ABC rejection method
+## The ABC rejection method
 
 Given a tolerance `epsilon` and the observed number of heads `x0`, the ABC
 rejection method consists of the following concrete steps:
