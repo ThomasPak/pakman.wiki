@@ -31,7 +31,8 @@ in the ABC rejection method, we need a model, a distance function and prior
 distribution (we have defined these already in [Example: biased coin flip and
 ABC
 rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection)).
-In addition, the ABC SMC method requires the definition of a **perturber**.
+In addition, the ABC SMC method introduces two additional problem-specific
+components; a **perturber** and the calculation of parameter weights.
 
 ## Perturber
 
@@ -44,3 +45,193 @@ on the source parameter with a standard deviation of `0.1`.
 
 We have used a constant perturbation kernel, but in the general case the
 perturbation kernel may be different at each generation.
+
+## Parameter weights
+
+After sampling a new population, ever parameter is assigned a weight based on
+the probability density of the prior distribution and the perturbation kernel.
+The parameters to be perturbed in the next generation are then chosen from the
+population based on these weights.  In order to calculate these weights, Pakman
+thus needs to be able to evaluate these probability density functions.
+
+# Implementation
+
+## Prior_pdf
+
+The probability density function of the standard uniform distribution is
+relatively simple to compute.  If the parameter lies within the domain `[0,
+1]`, then the probability density is `1`, else `0`.  We implement a more
+general version of this in `prior-pdf.py` as follows:
+
+```Python
+from sys import argv, stdin, stdout, stderr
+
+# Process arguments
+if len(argv) != 3:
+    stderr.write("Usage: {} Q_LOW Q_HIGH\n"
+            "Return probability density of uniform distribution with \n"
+            "lower bound Q_LOW and upper bound Q_HIGH "
+            "for given parameter\n".format(argv[0]))
+
+    exit(1)
+
+q_low = float(argv[1])
+q_high = float(argv[2])
+
+# Read parameter from stdin
+stderr.write("Enter q\n")
+q = float(stdin.readline())
+
+# Check if q is within bounds
+if q_low <= q and q <= q_high:
+    density = 1.0 / (q_high - q_low)
+    stdout.write("{}\n".format(density))
+else:
+    stdout.write("0\n")
+```
+
+And we test it as follows:
+
+```
+$ python prior-pdf.py 0 1
+Enter q     # stderr
+0.5         # stdin
+1.0         # stdout
+$ python prior-pdf.py 0 1
+Enter q     # stderr
+2           # stdin
+0           # stdout
+```
+
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.
+
+As expected, the script returns `1.0` if the parameter falls within the domain,
+else `0`.
+
+## Perturber
+
+The perturber should read a generation counter `generation_t` and the source
+parameter.  It then draws a perturbed parameter from a normal distribution
+centred on the source parameter.  Even though our perturbation kernel does not
+depend on the generation counter, we still need to read it in order to interact
+correctly with Pakman.  We have implemented the perturber in `perturber.py` as
+follows:
+
+
+```Python
+from numpy.random import normal
+from sys import argv, stdin, stdout, stderr
+
+# Process arguments
+if len(argv) != 2:
+    stderr.write("Usage: {} STDEV\n"
+            "Perturb given parameter by drawing "
+            "from normal distribution\n"
+            "centered on the given parameter "
+            "and with standard deviation STDEV\n".format(argv[0]))
+
+    exit(1)
+
+stdev = float(argv[1])
+
+# Read generation t and parameter from stdin
+stderr.write("Enter t\n")
+t = int(stdin.readline())
+
+stderr.write("Enter q\n")
+q = float(stdin.readline())
+
+# Print some information
+stderr.write("Generation: {}\n".format(t))
+
+# Perturb parameter
+q_perturbed = normal(loc=q, scale=stdev)
+
+# Print perturbed parameter
+stdout.write("{}\n".format(q_perturbed))
+```
+
+We demonstrate its function as follows:
+
+```
+$ python perturber.py 0.1
+Enter t         # stderr
+0               # stdin
+Enter q         # stderr
+.5              # stdin
+Generation: 0   # stderr
+0.355533703287  # stdout
+$ python perturber.py 0.1
+Enter t         # stderr
+0               # stdin
+Enter q         # stderr
+0.5             # stdin
+Generation: 0   # stderr
+0.51456270659   # stdout
+```
+
+## Perturbation_pdf
+
+When evaluating the weight of a new parameter, we need to evaluate the
+perturbation kernel centred on each parameter of the previous population.
+Hence, we need `N` evaluations per new parameter (where `N` is the population
+size), hence `N**2` evaluations per generation.  In order to avoid having to
+call perturbation_pdf that many times, we let the user executable return `N`
+evaluations per execution.  As implemented in `prior-perturbation.pdf`:
+
+```Python
+from numpy import pi, sqrt, exp
+from sys import argv, stdin, stdout, stderr
+
+# Process arguments
+if len(argv) != 2:
+    stderr.write("Usage: {} STDEV\n"
+            "Return probability densities of normal distributions centered \n"
+            "on given parameters for the perturbed parameter \n"
+            "and with standard deviation STDEV\n".format(argv[0]))
+
+    exit(1)
+
+stdev = float(argv[1])
+
+# Read generation t and perturbed parameter from stdin
+stderr.write("Enter t\n")
+t = int(stdin.readline())
+
+stderr.write("Enter q_perturbed\n")
+q_perturbed = float(stdin.readline())
+
+# Define normal pdf
+normal_pdf = lambda mu, x: 1.0 / sqrt(2 * pi * stdev**2) * \
+        exp( - (x - mu)**2 / (2.0 * stdev**2))
+
+# Return normal_pdf for every parameter
+stderr.write("Enter parameters\n")
+for line in stdin:
+    q = float(line)
+    pdf = normal_pdf(q, q_perturbed)
+    stdout.write("{}\n".format(pdf))
+```
+
+Printing stdin and stdout in the same terminal quickly becomes messy in this
+example, so we provide stdin in the form of a regular file.
+
+```
+$ python perturbation-pdf.py 0.1
+Enter t             # stderr
+0                   # stdin
+Enter q_perturbed   # stderr
+0.5                 # stdin
+Enter parameters    # stderr
+0.25                # stdin
+0.5                 # stdin
+0.75                # stdin + <CTRL-D>
+0.175283004936      # stdout
+3.98942280401       # stdout
+0.175283004936      # stdout + <CTRL-D>
+```
+
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.  Note that we need to give the terminal end-of-file
+> signals using \<CTRL-D\>, else the script keeps waiting for input.
