@@ -100,19 +100,19 @@ parameters cannot contain any newline characters.
 
 The issue of how to represent simulated and observed data in Pakman is
 sidestepped by combining the tasks of simulation and data comparison in a
-single executable (see below under `simulator`).
+single executable (see below under simulator).
 
-We will now demonstrate these concepts by implementing a `prior_sampler` to
-perform step 1 of the ABC rejection method, and `simulator` to performs steps 2
+We will now demonstrate these concepts by implementing a prior_sampler to
+perform step 1 of the ABC rejection method, and simulator to performs steps 2
 and 3.
 
 ## Prior_sampler
 
 As mentioned before, the prior distribution is a uniform distribution on the
-domain `[0, 1]`.  Therefore, we construct **prior_sampler** as a program that
-samples a random number from a uniform distribution and writes it to standard
-output (stdout).  We implement this in the Python script `prior-sampler.py` as
-follows:
+domain `[0, 1]`.  Therefore, we construct the **prior_sampler** as a program
+that samples a random number from a uniform distribution and writes it to
+standard output (stdout).  We implement this in the Python script
+`prior-sampler.py` as follows:
 
 ```Python
 from numpy.random import uniform
@@ -136,7 +136,7 @@ q_sampled = uniform(low=q_low, high=q_high)
 stdout.write("{}\n".format(q_sampled))
 ```
 
-We can test whether **prior_sampler** works as intended by testing it in the
+We can test whether the prior_sampler works as intended by testing it in the
 shell:
 
 ```
@@ -153,18 +153,19 @@ case `0.352768109103`).
 
 The string `0.352768109103` is a text representation of the sampled parameter.
 Pakman does not attempt to further interpret or process the string; it only
-cares about receiving a single line of text from the **prior_sampler** that it
-can pass on to other user executables.  It is the responsibility of other user
-executables to then interpret the string, as we will see in the `simulator`.
+cares about receiving a single line of text from the prior_sampler that it can
+pass on to other user executables.  It is the responsibility of other user
+executables to then interpret the string, as we will see when we describe the
+simulator.
 
 ## Simulator
 
-The **prior_sampler** executable performs step 1 of the ABC rejection
-algorithm.  The **simulator** on the other hand performs steps 2 and 3 of the
-algorithm.  We decided to combine these tasks into a single executable to
-reduce the required bandwidth; no data, simulated or observed, is ever seen by
-Pakman.  Rather, it is used internally by the **simulator** to check whether it
-is sufficiently similar to the observed data.  The **simulator** only needs to
+The prior_sampler executable performs step 1 of the ABC rejection algorithm.
+The **simulator** on the other hand performs steps 2 and 3 of the algorithm.
+We decided to combine these tasks into a single executable to reduce the
+required bandwidth; no data, simulated or observed, is ever seen by Pakman.
+Rather, it is used internally by the simulator to check whether it is
+sufficiently similar to the observed data.  The simulator only needs to
 communicate a binary choice between acceptance and rejection to Pakman.
 
 An additional benefit of this approach is that it supports ABC methods with a
@@ -174,10 +175,10 @@ and simulated data and stop the simulation as soon as it becomes clear that the
 distance will exceed the tolerance, instead of simulating until completion.
 
 Because Pakman does not see any data, it is the responsibility of the
-**simulator** to retrieve the observed data.  In our case, we save the observed
-data to a file that the **simulator** reads from.
+simulator to retrieve the observed data.  In our case, we save the observed
+data to a file that the simulator reads from.
 
-Thus, our **simulator** will perform three discrete tasks:
+Thus, our simulator will perform three discrete tasks:
 
 - Simulate 20 coin flips with a given probability of heads `q*` to obtain the
   simulated number of heads `x*`.
@@ -186,7 +187,7 @@ Thus, our **simulator** will perform three discrete tasks:
   accept if it is lower than the tolerance.
 
 We specify the name of the data file containing the observed data as a
-command-line argument to **simulator**.  The Python script `simulator.py` is:
+command-line argument to the simulator.  The Python script `simulator.py` is:
 
 ```Python
 from numpy.random import uniform
@@ -229,7 +230,7 @@ else:
 ```
 
 We save the observed number of heads into the data file `heads.txt` and test
-whether **simulator** works correctly.
+whether the simulator works correctly.
 
 ```
 $ python simulator.py
@@ -241,7 +242,7 @@ $ python simulator.py heads.txt
 Enter epsilon
 ```
 
-With no further input, **simulator** simply stalls.  The reason for this is
+With no further input, the simulator simply stalls.  The reason for this is
 that it is waiting to read the tolerance and a parameter from standard input
 (stdin).  As an example, we enter the tolerance `0` and the parameter `0.5`
 into the terminal.  It is important that these are entered on separate lines
@@ -259,32 +260,31 @@ Simulated heads: 14     # stderr
 reject                  # stdout
 ```
 
-Comments were added to show to which device (stdin, stdout or stderr) each line
-was written to.
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.
 
-In our example, **simulator** simulated 20 coin flips with a probability `0.5`
+In our example, the simulator simulated 20 coin flips with a probability `0.5`
 of falling on heads, resulting in `14` simulated heads.  The absolute
 difference with the observed number of heads is equal to `|5 - 14| = 9`, is
 greater than the tolerance `0`, so it writes `reject` to standard output
 (stdout).
 
 As before, this shell interaction is analogous to how Pakman communicates with
-**simulator**.  First, Pakman calls `python simulator.py heads.txt`.  Then,
+the simulator.  First, Pakman calls `python simulator.py heads.txt`.  Then,
 Pakman writes an epsilon and a parameter (here `0` and `0.5`, respectively) to
-the stdin of **simulator** on separate lines.  Finally, it parses the stdout
-(here `reject`) and interprets the parameter as either being accepted or
-rejected.
+the stdin of simulator on separate lines.  Finally, it parses the stdout (here
+`reject`) and interprets the parameter as either being accepted or rejected.
 
 Note that the prompts for user input were written to standard error (stderr),
 and not standard output (stdout).  The reason for this is that Pakman reads
-from the **simulator**'s stdout, so if `Enter epsilon` was written to stdout it
+from the simulator's stdout, so if `Enter epsilon` was written to stdout it
 would try to parse it as the result of the simulation!  The stderr is safely
 ignored however, so we can print prompts and debugging messages there without
 interfering with the communication to Pakman.
 
 # Running Pakman serially
 
-Now that we have both **simulator** and **prior_sampler**, we have enough to
+Now that we have both the simulator and the prior_sampler, we have enough to
 run the ABC rejection method with Pakman.  In this method, Pakman will
 repeatedly sample from the prior distribution by calling `python prior-sampler
 0 1`, delegate simulation and data comparison to the command `python
@@ -300,16 +300,16 @@ Usage: pakman <master> <controller> <required args>... [optional args]...
 ...
 ```
 
-The *master* argument controls how the **simulator** is executed; the
+The *master* argument controls how the simulator is executed; the
 `serial` master runs all simulations sequentially, while the `mpi` master
-parallelises instances of the **simulator** using MPI.  In this section, we use
+parallelises instances of the simulator using MPI.  In this section, we use
 the `serial` master.
 
 The *controller* on the other hand determines which inference algorithm is used
 and is independent of `master`.  In our case, we use `rejection` to select the
 ABC rejection controller.
 
-We must provide the **simulator** command and the **prior_sampler** command to
+We must provide the simulator command and the prior_sampler command to
 Pakman, as well as the desired number of accepted parameters, the parameter
 names and the tolerance.  We do this by providing the commands that we ran
 before in the shell to Pakman using command-line arguments.  The example
@@ -324,12 +324,12 @@ $ ../../src/pakman serial rejection \
     --prior-sampler="python prior-sampler.py 0 1" 
 ```
 
-Since we are in the directory `build/examples/biased-coin-flip`, the relative
-path to the Pakman executable is `../../src/pakman`.
+> Since we are in the directory `build/examples/biased-coin-flip`, the relative
+> path to the Pakman executable is `../../src/pakman`.
 
 If you run this command, you will see that the terminal gets flooded with
 messages.  The reason for this is that we added prompts and info messages to
-**simulator** in order to see what is happening when we run it.  However, when
+the simulator in order to see what is happening when we run it.  However, when
 we are running Pakman, we do not want these messages to clutter the output of
 Pakman.  Thus, we add the optional flag `--discard-child-stderr`, which tells
 Pakman to discard the stderr of all child processes.
@@ -372,8 +372,7 @@ By default, these scripts will only generate 10 accepted parameters.  When you
 call them with an optional integer argument `N`, they will run ABC rejection
 until `N` accepted parameters have been obtained.  We ran the ABC rejection
 algorithm for `N = 10000` and obtained the following histogram.  The histogram
-closely follows the analytical solution, confirming that our implementation is
-correct.
+closely follows the analytical posterior, which validates our implementation.
 
 ![Biased coin histogram](images/biased-coin-flip-histogram.png)
 
@@ -381,20 +380,104 @@ correct.
 
 The advantage of ABC methods is that they are extremely generic; they only
 require that you are able to run simulations of your model and generate
-synthetic data.  On the other hand, you need a large number of these
-simulations to obtain a representative sample of the posterior distribution.
-This can make ABC methods very inefficient, particularly when simulations are
-computationally expensive.
+synthetic data.  On the other hand, you need a large number of simulations to
+obtain a representative sample of the posterior distribution.  This can make
+ABC methods very inefficient, particularly when simulations are computationally
+expensive.
 
-The goal of Pakman is therefore to accelerate ABC methods through
-parallelisation in an efficient and portable manner, while preserving
-the gener
+The goal of Pakman is to accelerate ABC methods through parallelisation in an
+efficient and portable manner, while preserving the generic nature of ABC
+methods by being modular as well.  So far in this tutorial, we have
+demonstrated the modular framework of Pakman, which relies on user executables
+to perform problem-specific tasks.
 
-to parallelise simulations in the context of ABC
-methods in an efficient, portable and modular manner.  So far, we have seen how
-Pakman is modular, relying on user executables to perform problem-specific
-tasks.  The parallel architecture of Pakman is designed to be 
+We chose to use [MPI](https://www.mpi-forum.org/) for parallelisation because
+it is a portable standard for distributed parallel computing that can run on a
+large variety of parallel computing architectures, ranging from multicore
+machines to large computational clusters.  In order to run Pakman with MPI, you
+need to launch Pakman as an MPI program, and select the `mpi` master in the
+Pakman command-line options.  For instance, if you want to launch 4 Pakman MPI
+processes on the local machine, you would use the following command:
 
-The goal of Pakman is to parallelise simulations efficiently and portably on a
-large variety of parallel computing platforms.  We therefore chose
-[MPI](https://www.mpi-forum.org/) for 
+```
+$ mpiexec -n 4 ../../src/pakman mpi rejection \
+    --discard-child-stderr \
+    --number-accept=10 \
+    --epsilon=0 \
+    --parameter-names=q \
+    --simulator="./coin-simulator heads.txt" \
+    --prior-sampler="./coin-prior-sampler 0 1"
+q
+0.33321844506346993
+0.12749107865513756
+0.32383674348291558
+0.20197688579423045
+0.21932323933362502
+0.10193910345497104
+0.41073464344556587
+0.36981157401185799
+0.33545574697537101
+0.225472570433013
+```
+
+> Note that the details of how to launch MPI processes depends on the
+> particular MPI implementation, so the `mpiexec` command and its command-line
+> arguments may be different in your case.  Consult the documentation of your
+> MPI implementation for more information.
+
+Pakman was designed so that each MPI process spawns at most one simulator
+at a time.  When a simulation finishes, Pakman launches a new simulation as
+fast as possible.  Moreover, Pakman processes minimise the amount of
+computational resources that they consume by being inactive most of the time
+and performing actions only when necessary, like when a new simulation needs to
+be launched.
+
+Therefore, mapping simulators to computational resources in Pakman follows
+a simple rule: **each Pakman MPI process corresponds exactly to one simulator
+slot**.  For instance, if your simulator is a single-threaded program and
+your machine has 4 cores, then launch 4 Pakman MPI processes.  If you have 2
+machines with 4 cores each, then launch 4 Pakman MPI processes on each machine
+for a total of 8 MPI processes.
+
+For a concrete example, suppose that there are two quad-core nodes in our
+computational cluster, named `node0` and `node1`.  The command to run Pakman to
+fully occupy the cluster is:
+
+```
+$ mpiexec --hosts node0,node1 -n 8 \
+    ../../src/pakman mpi rejection \
+    --discard-child-stderr \
+    --number-accept=10 \
+    --epsilon=0 \
+    --parameter-names=q \
+    --simulator="./coin-simulator heads.txt" \
+    --prior-sampler="./coin-prior-sampler 0 1"
+q
+0.33321844506346993
+0.12749107865513756
+0.32383674348291558
+0.20197688579423045
+0.21932323933362502
+0.10193910345497104
+0.41073464344556587
+0.36981157401185799
+0.33545574697537101
+0.225472570433013
+```
+
+Every MPI implementation has its own strategy for allocating MPI processes to
+nodes.  Pakman keeps it simple by maintaining a one-to-one correspondence
+between MPI processes and simulators so that allocating MPI processes is the
+same as allocating simulators.
+
+The scripts `run-python-abc-rejection-mpi-example.sh` and
+`run-cpp-abc-rejection-mpi-example.sh` are found in
+`build/examples/biased-coin-flip` and they will run Pakman for the biased coin
+problem with the `mpi` master.  By default, CMake will generate an `mpiexec`
+command in this script that launches the same number of Pakman MPI processes on
+the local machine as the number of physical cores on the local machine.  You
+can override this behaviour by specifying the CMake variables
+`MPIEXEC_HOSTS_FLAGS` and `MPIEXEC_MAX_NUMPROCS` (see section "Testing on
+multiple nodes (advanced)" in
+[README.md](https://github.com/ThomasPak/pakman/blob/master/README.md) for
+further instructions).
