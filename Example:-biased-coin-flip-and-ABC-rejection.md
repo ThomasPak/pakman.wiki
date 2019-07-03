@@ -370,8 +370,31 @@ They can be similarly tested by executing
 
 By default, these scripts will only generate 10 accepted parameters.  When you
 call them with an optional integer argument `N`, they will run ABC rejection
-until `N` accepted parameters have been obtained.
+until `N` accepted parameters have been obtained.  We ran the ABC rejection
+algorithm for `N = 10000` and obtained the following histogram.  The histogram
+closely follows the analytical solution, confirming that our implementation is
+correct.
+
+![Biased coin histogram](images/biased-coin-flip-histogram.png)
 
 # Running Pakman with MPI
 
-% Coming soon!
+The advantage of ABC methods is that they are extremely generic; they only
+require that you are able to run simulations of your model and generate
+synthetic data.  On the other hand, you need a large number of these
+simulations to obtain a representative sample of the posterior distribution.
+This can make ABC methods very inefficient, particularly when simulations are
+computationally expensive.
+
+The goal of Pakman is therefore to accelerate ABC methods through
+parallelisation in an efficient and portable manner, while preserving
+the gener
+
+to parallelise simulations in the context of ABC
+methods in an efficient, portable and modular manner.  So far, we have seen how
+Pakman is modular, relying on user executables to perform problem-specific
+tasks.  The parallel architecture of Pakman is designed to be 
+
+The goal of Pakman is to parallelise simulations efficiently and portably on a
+large variety of parallel computing platforms.  We therefore chose
+[MPI](https://www.mpi-forum.org/) for 
