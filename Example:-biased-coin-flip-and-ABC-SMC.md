@@ -214,8 +214,11 @@ normal_pdf = lambda mu, x: 1.0 / sqrt(2 * pi * stdev**2) * \
 
 # Return normal_pdf for every parameter
 stderr.write("Enter parameters\n")
+q_array = []
 for line in stdin:
-    q = float(line)
+    q_array.append(float(line))
+
+for q in q_array:
     pdf = normal_pdf(q, q_perturbed)
     stdout.write("{}\n".format(pdf))
 ```
@@ -231,10 +234,10 @@ Enter q_perturbed   # stderr
 Enter parameters    # stderr
 0.25                # stdin
 0.5                 # stdin
-0.75                # stdin + <CTRL-D>
+0.75                # stdin + <CTRL-D> + <CTRL-D>
 0.175283004936      # stdout
 3.98942280401       # stdout
-0.175283004936      # stdout + <CTRL-D>
+0.175283004936      # stdout
 ```
 
 > Comments were added to show to which device (stdin, stdout or stderr) each
