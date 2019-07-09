@@ -4,25 +4,45 @@ demonstrates how to handle the special case where the simulator itself uses
 MPI.
 
 We first give a brief introduction to the cell-based model of epithelial cell
-growth.  Then, we discuss how we implement a [standard
-simulator](#standard-simulator) in Chaste that we can use with the `serial`
-master.  Because Chaste uses MPI internally, we cannot directly use the `mpi`
-master with the same simulator for reasons that we will explain in [MPI
-simulator](#mpi-simulator).
+growth.  Because the epithelial cell growth model is implemented in Chaste, we
+explain how to build the example user executables in [Building the epithelial
+cell growth example](#building-the-epithelial-cell-growth-example).  Then, we
+discuss how we implement a [Standard simulator](#standard-simulator) that we
+can use with the `serial` master.  Because Chaste uses MPI internally, we
+cannot directly use the `mpi` master with the same simulator for reasons that
+we will explain in [MPI simulator](#mpi-simulator).
 
 # Epithelial cell growth model
 
 When viewed from above, a sheet of epithelial cells resembles a polygon mesh.
-In the vertex-based cell model, epithelial tissues are explicitly represented
-by a two-dimensional polygon mesh, where each polygon corresponds to a cell.
-The edges correspond to cell-cell boundaries and the vertices are intersections
-of cell-cell boundaries.
+In **vertex-based models** (VBMs), epithelial tissues are explicitly
+represented by a two-dimensional polygon mesh, where each polygon corresponds
+to a cell.  The edges correspond to cell-cell boundaries and the vertices are
+intersections of cell-cell boundaries.
 
 The motion of vertices is determined by an equation of motion that models the
 interfacial tension between cells, as well as each cell's resistance to
 deformation.  Meanwhile, each cell is dividing, causing the tissue to grow.
+Details on vertex-based models of epithelial tissue growth can be found in
+[(Nagai and Honda
+2001)](https://www.tandfonline.com/doi/abs/10.1080/13642810108205772).
 
-% More info to come
+In order to avoid artificially synchronous cell divisions, the cell cycle time
+for each cell is sampled stochastically.  The average cell cycle time is
+defined as `tcycle`, but the cell cycle proceeds in two phases.  First, a fixed
+time duration lasting one third of `tcycle` elapses without cell division.
+Then, the remainder of the cell cycle time is sampled from an exponential
+distribution with a mean equal to two thirds of `tcycle`.  When both phases
+have elapsed, the cell divides.  The following figure is an animation of an
+example model simulation.
+
+![Cell growth video](images/cell-growth.gif)
+
+Since each cell divides at random times, the model is inherently stochastic.
+In this tutorial, we treat the average cell cycle time `tcycle` as an unknown
+parameter and the number of cells `Ncells` at the end of the simulation as the
+simulated data.  The task is thus to infer the average cell cycle time `tcycle`
+from an observed cell count `Ncells0`.  In this example, we let `Ncells0 = 13`.
 
 # Building the epithelial cell growth example
 
