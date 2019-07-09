@@ -16,9 +16,9 @@ discarded.
 The idea behind the ABC SMC method is to gradually "evolve" a population of
 parameters through a series of distributions that bridge the gap between the
 prior and posterior distributions.  Successive distributions will be relatively
-similar so that the acceptance rate at each generation is significantly higher
-than in the ABC rejection method, resulting in a lower number of simulations
-required overall.
+similar so that the acceptance rate at each step, or generation, is
+significantly higher than in the ABC rejection method, resulting in a lower
+number of simulations required overall.
 
 This is achieved by defining a series of tolerances, `epsilon0, epsilon1, ...,
 epsilon(N-1)`, where N is the number of generations.  The tolerances are
@@ -44,7 +44,10 @@ space.  In this example, we sample from a normal distribution that is centred
 on the source parameter with a standard deviation of `0.1`.
 
 We have used a constant perturbation kernel, but in the general case the
-perturbation kernel may be different depending on the generation.
+perturbation kernel may be different depending on the generation.  For example,
+we may want to initially have a wide perturbation kernel that samples a large
+local area, but have a narrower perturbation kernel as the population of
+parameters closes in on the posterior distribution.
 
 ## Parameter weights
 
@@ -65,9 +68,9 @@ are performed by different user executables.
 ## Prior_pdf
 
 The probability density function of the standard uniform distribution is
-relatively simple to compute.  If the parameter lies within the domain `[0,
-1]`, then the probability density is `1`, else `0`.  We implement a more
-general version of this in `prior-pdf.py` as follows:
+relatively simple to compute.  In this case, if the parameter lies within the
+domain `[0, 1]`, then the probability density is `1`, else `0`.  We implement a
+more general version of this in `prior-pdf.py` as follows:
 
 ```Python
 from sys import argv, stdin, stdout, stderr
@@ -118,11 +121,11 @@ else `0`.
 ## Perturber
 
 The perturber should read a generation counter `generation_t` and the source
-parameter.  It then draws a perturbed parameter from a normal distribution
-centred on the source parameter.  Even though our perturbation kernel does not
-depend on the generation counter, we still need to read it in order to interact
-correctly with Pakman.  We have implemented the perturber in `perturber.py` as
-follows:
+parameter.  In this case, it then draws a perturbed parameter from a normal
+distribution centred on the source parameter.  Even though our perturbation
+kernel does not depend on the generation counter, we still need to read it in
+order to interact correctly with Pakman.  We have implemented the perturber in
+`perturber.py` as follows:
 
 
 ```Python

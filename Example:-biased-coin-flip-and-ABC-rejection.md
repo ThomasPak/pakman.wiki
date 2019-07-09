@@ -7,7 +7,8 @@ instructions.
 All the example code can be found in the directory
 `build/examples/biased-coin-flip`, where `build` is the **build directory**,
 and you are encouraged to try out the terminal commands as you go through the
-example.
+example.  Throughout the tutorial, we assume that the current directory is
+`build/examples/biased-coin-flip`.
 
 # Introduction
 
@@ -78,7 +79,7 @@ are problem-specific.  Likewise, the way in which parameters and data are
 represented depends on the problem.
 
 There are two key features that make Pakman's modular framework adaptable to
-any problem.  First of all, all problem-specific tasks are performed by **user
+any problem.  Firstly, all problem-specific tasks are performed by **user
 executables** that are provided to Pakman by the user.  Secondly, these user
 executables communicate with Pakman through standard input and output using a
 rigorously defined text interface.  For a detailed documentation of the user
@@ -91,6 +92,8 @@ return an output.  However, because Pakman calls executables instead of
 functions, there are no restrictions on the implementation of the model,
 distance function or prior sampler.  The user can make use of any programming
 language, scripting language, software package or library that they wish.
+Moreover, no user-written code ever has to be compiled into the Pakman
+executables because user executables are compiled separately.
 
 Furthermore, the text interface provides convenience, because the user can test
 user executables in the shell before using it with Pakman. It also gives users
@@ -243,10 +246,10 @@ Enter epsilon
 ```
 
 With no further input, the simulator simply stalls.  The reason for this is
-that it is waiting to read the tolerance and a parameter from standard input
-(stdin).  As an example, we enter the tolerance `0` and the parameter `0.5`
-into the terminal.  It is important that these are entered on separate lines
-because the user executable interface specifies that they are on separate
+that it is waiting to read the tolerance and a parameter `q*` from standard
+input (stdin).  As an example, we enter the tolerance `0` and the parameter
+`0.5` into the terminal.  It is important that these are entered on separate
+lines because the user executable interface specifies that they are on separate
 lines.
 
 ```
@@ -291,11 +294,11 @@ repeatedly sample from the prior distribution by calling `python prior-sampler
 simulator.py heads.txt` and finally print the accepted parameters.  The
 accepted parameters are samples from the approximate posterior distribution.
 
-The general usage of Pakman is as follows (where `build` is the build
-directory):
+The general usage of Pakman is as follows (where `/path/to/build` is the path
+to the build directory):
 
 ```
-$ build/src/pakman --help
+$ /path/to/build/src/pakman --help
 Usage: pakman <master> <controller> <required args>... [optional args]...
 ...
 ```
@@ -305,9 +308,9 @@ The *master* argument controls how the simulator is executed; the
 parallelises instances of the simulator using MPI.  In this section, we use
 the `serial` master.
 
-The *controller* on the other hand determines which inference algorithm is used
-and is independent of `master`.  In our case, we use `rejection` to select the
-ABC rejection controller.
+The *controller* argument on the other hand determines which inference
+algorithm is used and is independent of `master`.  In our case, we use
+`rejection` to select the ABC rejection controller.
 
 We must provide the simulator command and the prior_sampler command to
 Pakman, as well as the desired number of accepted parameters, the parameter
@@ -425,12 +428,15 @@ q
 > arguments may be different in your case.  Consult the documentation of your
 > MPI implementation for more information.
 
-Pakman was designed so that each MPI process spawns at most one simulator
-at a time.  When a simulation finishes, Pakman launches a new simulation as
-fast as possible.  Moreover, Pakman processes minimise the amount of
-computational resources that they consume by being inactive most of the time
-and performing actions only when necessary, like when a new simulation needs to
-be launched.
+> We use the C++ user executables instead of the Python user executables
+> here because they are more efficient.
+
+Pakman was designed so that each MPI process spawns at most one simulator at a
+time.  When a simulation finishes, Pakman launches a new simulation as fast as
+possible.  Moreover, Pakman processes minimise the amount of computational
+resources that they consume by being inactive most of the time and performing
+actions only when necessary, such as when a new simulation needs to be
+launched.
 
 Therefore, mapping simulators to computational resources in Pakman follows
 a simple rule: **each Pakman MPI process corresponds exactly to one simulator
@@ -453,16 +459,16 @@ $ mpiexec --hosts node0,node1 -n 8 \
     --simulator="./coin-simulator heads.txt" \
     --prior-sampler="./coin-prior-sampler 0 1"
 q
-0.33321844506346993
-0.12749107865513756
-0.32383674348291558
-0.20197688579423045
-0.21932323933362502
-0.10193910345497104
-0.41073464344556587
-0.36981157401185799
-0.33545574697537101
-0.225472570433013
+0.33220982187926223
+0.4388790607899053
+0.23406713643036556
+0.17053792727322162
+0.2978641365495317
+0.34377786340277
+0.30153807089596724
+0.26042404627950322
+0.26296932973122983
+0.1905691057028073
 ```
 
 Every MPI implementation has its own strategy for allocating MPI processes to
