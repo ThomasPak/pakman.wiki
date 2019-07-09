@@ -125,4 +125,28 @@ $ make -j6
 
 # Standard simulator
 
+% Test standard simulator in shell
+
+% Cannot suppress Chaste warnings --> wrap simulator shell
+
+% Show command
+
+% Mention shell scripts
+
+% Show figure
+
 # MPI simulator
+
+% MPI application forking another MPI application is undefined.
+
+% Fortunately, there is MPI_Comm_spawn = native dynamic process management
+
+% Some limitations: - cannot terminate (have to wait until process has finished)
+%                   - cannot discard stderr
+%                   - cannot wrap in shell script
+
+% PakmanMPIWorker.hpp for C++ programs, pakman_mpi_worker.h for C programs.
+
+% Enable in Pakman command with --mpi-simulator flag
+
+% Mention shell scripts
