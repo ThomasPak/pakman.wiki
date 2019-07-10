@@ -187,7 +187,7 @@ Thus, our simulator will perform three discrete tasks:
   simulated number of heads `x*`.
 - Read a data file containing the observed number of heads `x0`.
 - Calculate the absolute difference of the simulated and observed data and
-  accept if it is lower than the tolerance.
+  accept if it is lower than the given tolerance `epsilon`.
 
 We specify the name of the data file containing the observed data as a
 command-line argument to the simulator.  The Python script `simulator.py` is:
