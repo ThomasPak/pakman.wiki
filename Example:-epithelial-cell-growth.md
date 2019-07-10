@@ -12,6 +12,9 @@ can use with the `serial` master.  Because Chaste uses MPI internally, we
 cannot directly use the `mpi` master with the same simulator for reasons that
 we will explain in [MPI simulator](#mpi-simulator).
 
+In this tutorial, we use **Chaste version 2017.1**.  This Chaste release can be
+found [here](https://github.com/Chaste/Chaste/releases/tag/2017.1).
+
 # Epithelial cell growth model
 
 When viewed from above, a sheet of epithelial cells resembles a polygon mesh.
