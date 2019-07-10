@@ -128,6 +128,19 @@ $ make -j6
 
 # Standard simulator
 
+We let the prior distribution on `tcycle` be the uniform distribution on the
+interval `[5, 25]`.  Moreover, for the ABC SMC method, we use a normal
+distribution centred on the source parameter with a standard deviation of `1`
+as the perturbation kernel.  Hence, the user executables **prior_sampler**,
+**prior_pdf**, **perturber**, and **perturbation_pdf** used here are analogous
+to the ones used for the biased coin example.  A more detailed treatment of
+these user executables can be found in [Example: biased coin flip and ABC
+rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection)
+and [Example: biased coin flip and ABC
+SMC](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-SMC).
+
+The `simulator`
+
 % Test standard simulator in shell
 
 % Cannot suppress Chaste warnings --> wrap simulator shell
