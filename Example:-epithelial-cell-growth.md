@@ -19,10 +19,17 @@ we will explain in [MPI simulator](#mpi-simulator).
 In this tutorial, we use **Chaste version 2017.1**.  This Chaste release can be
 found [here](https://github.com/Chaste/Chaste/releases/tag/2017.1).
 
-Quick instructions to build the epithelial cell example: Set environment
-variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to the Chaste source and build
-directories, respectively, before configuring and building Pakman.
-Alternatively, set the CMake variables `CHASTE_DIR` and `CHASTE_BUILD_DIR`.
+All the example code can be found in the directory
+`build/examples/epithelial-cell-growth`, where `build` is the **build
+directory**, and you are encouraged to try out the terminal commands as you go
+through the example.  Throughout the tutorial, we assume that the current
+directory is `build/examples/epithelial-cell-growth`.
+
+> Quick instructions to build the epithelial cell example: Set environment
+> variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to the absolute paths of the
+> Chaste source and build directories, respectively, before configuring and
+> building Pakman.  Alternatively, set the CMake variables `CHASTE_DIR` and
+> `CHASTE_BUILD_DIR`.
 
 # Epithelial cell growth model
 
@@ -59,9 +66,9 @@ from an observed cell count `Ncells0`.  In this example, we let `Ncells0 = 13`.
 # Building the epithelial cell growth example
 
 **TLDR: Set environment variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to the
-Chaste source and build directories, respectively, before configuring and
-building Pakman.  Alternatively, set the CMake variables `CHASTE_DIR` and
-`CHASTE_BUILD_DIR`.**
+absolute paths of the Chaste source and build directories, respectively, before
+configuring and building Pakman.  Alternatively, set the CMake variables
+`CHASTE_DIR` and `CHASTE_BUILD_DIR`.**
 
 In Chaste, a user project is developed in a directory under the `projects`
 directory of the Chaste source tree.  When building Chaste, the user project is
@@ -88,16 +95,16 @@ the Chaste build tree, then copied into the Pakman build tree.
 **The epithelial cell growth example can only be built if Pakman knows where
 the Chaste source and build directories are.**  If the environment variables
 `CHASTE_DIR` and `CHASTE_BUILD_DIR` are set, Pakman will use them as paths for
-the Chaste source and build directories, respectively.  Alternatively, they can
-be set as CMake variables by passing the flags
-`-DCHASTE_DIR=/path/to/Chaste/source/tree` and
+the Chaste source and build directories, respectively.  These paths must be
+absolute paths.  Alternatively, they can be set as CMake variables by passing
+the flags `-DCHASTE_DIR=/path/to/Chaste/source/tree` and
 `-DCHASTE_BUILD_DIR=/path/to/Chaste/build/tree` to the CMake command when
 configuring the Pakman build tree.  The CMake variables override the
 environment variables if both are set.
 
 If only `CHASTE_DIR` is set, Pakman will create its own Chaste build tree (this
 is slower than using a pre-existing Chaste build tree because Chaste has to be
-built from scratch).  If is `CHASTE_DIR` is not set, then the epithelial cell
+built from scratch).  If `CHASTE_DIR` is not set, then the epithelial cell
 growth example will be skipped entirely.
 
 The optional CMake variable `CHASTE_BUILD_OPTIONS` allows the user to pass on
@@ -115,7 +122,7 @@ $ mkdir build
 $ cd build
 $ cmake .. -DCHASTE_DIR="$HOME/Chaste" \
     -DCHASTE_BUILD_DIR="$HOME/chaste-build" \
-    -DCHASTE_BUILd_OPTIONS="-j6"
+    -DCHASTE_BUILD_OPTIONS="-j6"
 $ make
 ```
 
@@ -168,6 +175,7 @@ argument to the simulator.  Running the executable `cell-standard-simulator`
 without arguments prints out a usage statement:
 
 ```
+$ cd build/examples/epithelial-cell-growth
 $ ./cell-standard-simulator
 Usage: ./cell-standard-simulator DATAFILE [--keep-testoutput]
 ```
@@ -603,7 +611,16 @@ $ grep -v 'Chaste warning' abc-rejection-mpi.out > tmp
 $ mv tmp abc-rejection-mpi.out
 $ cat abc-rejection-mpi.out
 tcycle
-...
+19.030916392440496
+17.438061882745725
+18.552048387014683
+17.346931497245123
+21.995500653747094
+19.43106624951503
+13.643313830601283
+17.776579726701979
+15.548986437692758
+13.826088620825566
 ```
 
 > The `--oversubscribe` flag may be necessary when running Pakman with OpenMPI
@@ -636,7 +653,16 @@ $ grep -v 'Chaste warning' abc-smc-mpi.out > tmp
 $ mv tmp abc-smc-mpi.out
 $ cat abc-smc-mpi.out
 tcycle
-...
+12.376152929656314
+16.597185601554568
+13.721474657429926
+14.953520480866311
+13.201683118920235
+14.936916275205405
+17.948343581678678
+14.864284159504459
+16.754568250556119
+20.710178255372391
 ```
 
 The script `run-abc-smc-mpi-example.sh` will run this example and plot the
