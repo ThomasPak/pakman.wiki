@@ -274,7 +274,7 @@ greater than the tolerance `0`, so it writes `reject` to standard output
 
 As before, this shell interaction is analogous to how Pakman communicates with
 the simulator.  First, Pakman calls `python simulator.py heads.txt`.  Then,
-Pakman writes an epsilon and a parameter (here `0` and `0.5`, respectively) to
+Pakman writes a tolerance and a parameter (here `0` and `0.5`, respectively) to
 the stdin of simulator on separate lines.  Finally, it parses the stdout (here
 `reject`) and interprets the parameter as either being accepted or rejected.
 
