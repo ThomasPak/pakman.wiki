@@ -250,7 +250,16 @@ $ ../../src/pakman serial rejection \
     --simulator="./run-cell-standard-simulator.sh cell_count.txt" \
     --prior-sampler="./cell-prior-sampler 5 25"
 tcycle
-...
+10.528644720823905
+17.753804780282056
+15.010723857434465
+18.556929484722581
+14.166497918123902
+17.789812216074665
+11.60894427775612
+11.608614785526703
+17.331290956305665
+17.172600656929959
 ```
 
 > Since we are in the directory `build/examples/epithelial-cell-growth`, the
@@ -293,14 +302,23 @@ $ ../../src/pakman" serial smc \
     --perturber="./cell-perturber 1" \
     --perturbation-pdf="./cell-perturbation-pdf 1"
 tcycle
-...
+14.819027267406883
+19.746795827658811
+14.703754551635438
+15.912632946285699
+14.320765123269357
+15.658686851340383
+15.254314313832724
+16.561067116192635
+15.967688206065421
+14.05710856417512
 ```
 
 > Since we are in the directory `build/examples/epithelial-cell-growth`, the
 > relative path to the Pakman executable is `../../src/pakman`.
 
 The script `run-abc-smc-serial-example.sh` runs this example, and plots the
-results using `plot-histogram.py`, similarly to the script to run the ABC
+results using `plot-histogram.py`, similarly to the script for running the ABC
 rejection method.  By default, this script will use a population size of 10.
 When you call it with an optional integer argument `N`, it will run ABC SMC
 with a population size of `N`.  We ran the ABC SMC algorithm for `N = 1999` and
@@ -310,16 +328,307 @@ obtained the following histogram.
 
 # MPI simulator
 
-% MPI application forking another MPI application is undefined.
+When you try to use the `mpi` master with the simulator
+`cell-standard-simulator`, you will most likely get an error message of the
+following type:
+ 
+```
+$ mpiexec -n 1 ../../src/pakman mpi rejection \
+    --discard-child-stderr \
+    --ignore-errors \
+    --number-accept=10 \
+    --epsilon=0 \
+    --parameter-names=tcycle \
+    --simulator="./run-cell-standard-simulator.sh cell_count.txt" \
+    --prior-sampler="./cell-prior-sampler 5 25"
+[localhost:30740] *** Process received signal ***
+[localhost:30740] Signal: Segmentation fault (11)
+[localhost:30740] Signal code: Address not mapped (1)
+[localhost:30740] Failing at address: 0x28
+[localhost:30740] [ 0] /lib/x86_64-linux-gnu/libpthread.so.0(+0x12890)[0x7fe85d636890]
+[localhost:30740] [ 1] /usr/lib/x86_64-linux-gnu/openmpi/lib/openmpi/mca_pmix_pmix112.so(+0x31433)[0x7fe85124b433]
+[localhost:30740] [ 2] /usr/lib/x86_64-linux-gnu/libopen-pal.so.20(opal_libevent2022_event_base_loop+0x7f1)[0x7fe85d8a8c31]
+[localhost:30740] [ 3] /usr/lib/x86_64-linux-gnu/openmpi/lib/openmpi/mca_pmix_pmix112.so(+0x2efcd)[0x7fe851248fcd]
+[localhost:30740] [ 4] /lib/x86_64-linux-gnu/libpthread.so.0(+0x76db)[0x7fe85d62b6db]
+[localhost:30740] [ 5] /lib/x86_64-linux-gnu/libc.so.6(clone+0x3f)[0x7fe85d35488f]
+[localhost:30740] *** End of error message ***
+Segmentation fault (core dumped)
+```
 
-% Fortunately, there is MPI_Comm_spawn = native dynamic process management
+The reason for this is that Chaste uses the
+[PETSc](https://www.mcs.anl.gov/petsc/) library, which in turn uses MPI.  Even
+though the vertex-based model in Chaste is not parallelised, the use of the
+PETSc library means that MPI is always initialised when running a Chaste
+simulation.  This causes an error because an MPI application forking another
+MPI application is not defined by the [MPI
+standard](https://www.mpi-forum.org/docs/) and is not supported by current MPI
+libraries (and likely never will be).
 
-% Some limitations: - cannot terminate (have to wait until process has finished)
-%                   - cannot discard stderr
-%                   - cannot wrap in shell script
+Fortunately, there exists a mechanism native to the MPI standard that supports
+the creation of new processes.  In particular, the MPI function
+`MPI_Comm_spawn` allows you to spawn a new MPI process and provides an MPI
+communicator to communicate with the child MPI process after it has been
+created.
 
-% PakmanMPIWorker.hpp for C++ programs, pakman_mpi_worker.h for C programs.
+However, in order to maintain portability, spawned MPI processes have certain
+limitations when it comes to process control.  Firstly, there is no way to
+force the termination of a process spawned using `MPI_Comm_spawn`.  When using
+a "standard" simulator, Pakman can send system signals to terminate Workers
+before they have finished their simulations, for example when an SMC generation
+has finished, or the requisite number of parameters have been accepted in ABC
+rejection.  This is not possible for spawned MPI processes however, so Pakman
+has no choice but to wait for the simulation to finish.
 
-% Enable in Pakman command with --mpi-simulator flag
+Secondly, it is impossible to discard the standard error of process created
+using `MPI_Comm_spawn`, so the flag `--discard-child-stderr` does not have any
+effect.  Finally, spawned MPI processes cannot be wrapped in a shell script
+because this is not defined by the MPI standard.
 
-% Mention shell scripts
+In addition, using an MPI-based simulator with Pakman breaks the modular
+framework because now the communication between Pakman and the simulator has to
+happen through MPI.  Therefore, the protocol for communicating between Pakman
+and the simulator has to be compiled into the user executable.  So far, we have
+implemented the communication protocol as a C header and as a C++ header in
+`include/pakman_mpi_worker.h` and `include/PakmanMPIWorker.hpp`, respectively.
+
+These headers define a **Pakman MPI Worker**.  The two roles of a Pakman MPI
+Worker are to communicate with Pakman and to run user-defined simulations.
+
+## C: pakman_mpi_worker.h
+
+When writing an MPI simulator in C, the user needs to define a function with
+the following signature:
+
+```C
+int simulator(int argc, char *argv[],
+            const char *input_string, char **p_output_string);
+```
+
+This function should perform the same tasks that a standard simulator user
+executable would do; given some command-line argument and an input_string
+(which contains a tolerance and a parameter), run a simulation, compare the
+simulated data to the observed data and return an output string (containing
+either `accept` or `reject`).  Moreover, the return value is considered the
+"exit code" of the simulation; a nonzero return value indicates that an error
+has occurred during the simulation.
+
+After defining this function, it should be passed on as a function pointer to
+the function `pakman_run_mpi_worker`, defined in `include/pakman_mpi_worker.h`
+with the signature
+
+```C
+int pakman_run_mpi_worker(
+        int argc, char *argv[],
+        int (*simulator)(int argc, char *argv[],
+            const char *input_string, char **p_output_string));
+```
+
+Hence the `main` body of an MPI simulator written in C should look like:
+
+
+```C
+#include "pakman_mpi_worker.h"
+
+/* ...
+ * Definition of simulator
+ * ...
+ */
+
+int main(int argc, char *argv[])
+{
+    /* Initialize MPI */
+    MPI_Init(NULL, NULL);
+
+    /* Run MPI Worker */
+    pakman_run_mpi_worker(argc, argv, &simulator);
+
+    /* Finalize MPI */
+    MPI_Finalize();
+
+    return 0;
+}
+```
+
+Note that the user still needs to call `MPI_Init` and `MPI_Finalize`, otherwise
+the MPI Worker will attempt to call MPI functions without initializing MPI.
+
+When Pakman is invoked with an MPI simulator, it will spawn the MPI Worker once
+and repeatedly execute the `simulator` function to run simulations.  Only when
+Pakman terminates will the MPI Worker receive a termination signal (through
+MPI) from Pakman.  This is contrast to the standard Worker, which is forked
+from Pakman for every new simulation.
+
+## C++: PakmanMPIWorker.hpp
+
+When writing an MPI simulator in C++, the user can perfectly use
+`pakman_mpi_worker.h` as before.  However, it is also possible to use
+`PakmanMPIWorker.hpp`, which has the advantage that it does not require a
+function pointer, but rather an instantiation
+[`std::function`](http://www.cplusplus.com/reference/functional/function/)
+class.  This class can wrap any callable element, including function pointers.
+In our case, the expected `std::function` object is of the following type:
+
+```C++
+std::function<int(int argc, char** argv, const std::string& input_string,
+    std::string& output_string)>
+```
+
+The arguments and return value retain the same meaning as in
+`pakman_mpi_worker.h`.
+
+This function object should then be passed to the constructor of the class
+`PakmanMPIWorker`, defined in `include/PakmanMPIWorker.hpp`.  Finally, to run
+the MPI simulator, the user needs to call `PakmanMPIWorker::run()` on the
+created object.
+
+Assuming that the simulator function is defined as a normal function, the
+`main` body of an MPI simulator written with `PakmanMPIWorker` should look
+like:
+
+```C++
+#include "PakmanMPIWorker.hpp"
+
+// ...
+// Definition of simulator
+// ...
+
+int main(int argc, char *argv[])
+{
+    // Initialize MPI
+    MPI_Init(nullptr, nullptr);
+
+    // Create MPI Worker
+    PakmanMPIWorker worker(&simulator);
+
+    // Run MPI Worker
+    worker.run(argc, argv);
+
+    // Finalize MPI
+    MPI_Finalize();
+
+    return 0;
+}
+```
+
+As before, the user still needs to call `MPI_Init` and `MPI_Finalize`.
+
+## Running Pakman with an MPI simulator
+
+We used `PakmanMPIWorker.hpp` to implement an MPI simulator for the epithelial
+cell growth model.  Since MPI simulators are designed to communicate with
+Pakman through MPI however, not through standard input and output, it is not
+possible to directly test MPI simulators in the shell.
+
+To make testing easier, we have implemented a utility executable that spawns an
+MPI simulator and communicates with the MPI Worker in the same way that Pakman
+does.  This executable can be found in
+`/path/to/build/utils/run-mpi-simulator`:
+
+```
+$ ../../utils/run-mpi-simulator
+Usage: run-mpi-simulator <mpi simulator> <mpi simulator args>...
+Read epsilon and parameter from stdin, launch mpi simulator,
+and pass epsilon and parameter as input to mpi simulator.
+Once the mpi simulator has finished, print output to stdout.
+```
+
+We test the MPI simulator `cell-mpi-simulator`:
+
+```
+$ mpiexec -n 1 ../../utils/run-mpi-simulator ./cell-mpi-simulator cell_count.txt
+0               # stdin
+15              # stdin
+Epsilon: 0      # stderr
+Tcycle: 15      # stderr
+Temporary directory: /home/thomas/pakman-build/examples/epithelial-cell-growth/testoutput/tmp.fWXm27    # stderr
+Observed cell count: 13     # stderr
+Simulated cell count: 17    # stderr
+reject                      # stdout
+Chaste warning: in file /home/thomas/Chaste/cell_based/src/simulation/numerical_methods/AbstractNumericalMethod.cpp at line 183: Vertices are moving more than half the CellRearrangementThreshold. This could cause elements to become inverted so the motion has been restricted. Use a smaller timestep to avoid these warnings. # stdout 
+```
+
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.
+
+As mentioned earlier, we cannot suppress the messages written to standard error
+by an MPI simulator.  Therefore, we have added an optional `--silent` flag to
+that prevents the simulator from writing to stderr.
+
+```
+$ mpiexec -n 1 ../../utils/run-mpi-simulator ./cell-mpi-simulator cell_count.txt --silent
+0               # stdin
+15              # stdin
+reject          # stdout
+Chaste warning: in file /home/thomas/Chaste/cell_based/src/simulation/numerical_methods/AbstractNumericalMethod.cpp at line 183: Vertices are moving more than half the CellRearrangementThreshold. This could cause elements to become inverted so the motion has been restricted. Use a smaller timestep to avoid these warnings. # stdout 
+```
+
+This does not get rid of the Chaste warnings written to stdout, as that is
+beyond our control.  However, this is not a critical issue because Pakman only
+receives what the `simulator` returns as the output string.  The utility
+executable `run-mpi-simulator` merely relays this output string to stdout, but
+Pakman does not ever see the stdout of an MPI simulator.  It does mean however,
+that the terminal will be flooded with Chaste warnings while running Pakman.
+
+When we use an MPI simulator with Pakman, we need to use the flag
+`--mpi-simulator` so that it knows that it should use `MPI_Comm_spawn` instead
+of `fork` to spawn the Worker and use MPI functions to communicate with the
+Worker.  Since the output of Pakman will be littered with Chaste warnings, we
+save the output in a text file first, then remove all the Chaste warnings
+before printing out the accepted parameters.  The prior_sampler user executable
+remains the same, so the command to use Pakman with `cell-mpi-simulator` with
+the `mpi` master and `rejection` controller is:
+
+```
+$ mpiexec -n 4 --oversubscribe \
+    ../../src/pakman mpi rejection \
+    --mpi-simulator \
+    --ignore-errors \
+    --number-accept=10 \
+    --epsilon=0 \
+    --parameter-names=tcycle \
+    --simulator="./cell-mpi-simulator cell_count.txt --silent" \
+    --prior-sampler="./cell-prior-sampler 5 25" \
+    > abc-rejection-mpi.out
+$ grep -v 'Chaste warning' abc-rejection-mpi.out > tmp
+$ mv tmp abc-rejection-mpi.out
+$ cat abc-rejection-mpi.out
+tcycle
+...
+```
+
+> The `--oversubscribe` flag may be necessary when running Pakman with OpenMPI
+> to tell `mpiexec` that launching more MPI processes than there are processor
+> cores is allowable.
+
+The script `run-abc-rejection-mpi-example.sh` will run this example and plot
+the results with the Python script `plot-histogram.py`, similarly to
+`run-abc-rejection-serial-example.sh`.
+
+When applying the ABC SMC method, the user executables perturber, prior_pdf,
+and perturbation_pdf remain the same.  The command to use Pakman with the `mpi`
+master and `smc` controller is thus:
+
+```
+$ mpiexec -n 4 --oversubscribe \
+    ../../src/pakman mpi smc \
+    --mpi-simulator \
+    --ignore-errors \
+    --population-size=10 \
+    --epsilons=4,3,2,1,0 \
+    --parameter-names=tcycle \
+    --simulator="./cell-mpi-simulator cell_count.txt --silent" \
+    --prior-sampler="./cell-prior-sampler 5 25" \
+    --prior-pdf="./cell-prior-pdf 5 25" \
+    --perturber="./cell-perturber 1" \
+    --perturbation-pdf="./cell-perturbation-pdf 1" \
+    > abc-smc-mpi.out
+$ grep -v 'Chaste warning' abc-smc-mpi.out > tmp
+$ mv tmp abc-smc-mpi.out
+$ cat abc-smc-mpi.out
+tcycle
+...
+```
+
+The script `run-abc-smc-mpi-example.sh` will run this example and plot the
+results with the Python script `plot-histogram.py`, similarly to
+`run-abc-smc-serial-example.sh`.
