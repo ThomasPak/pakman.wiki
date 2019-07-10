@@ -19,6 +19,11 @@ we will explain in [MPI simulator](#mpi-simulator).
 In this tutorial, we use **Chaste version 2017.1**.  This Chaste release can be
 found [here](https://github.com/Chaste/Chaste/releases/tag/2017.1).
 
+Quick instructions to build the epithelial cell example: Set environment
+variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to the Chaste source and build
+directories, respectively, before configuring and building Pakman.
+Alternatively, set the CMake variables `CHASTE_DIR` and `CHASTE_BUILD_DIR`.
+
 # Epithelial cell growth model
 
 When viewed from above, a sheet of epithelial cells resembles a polygon mesh.
@@ -52,6 +57,11 @@ simulated data.  The task is thus to infer the average cell cycle time `tcycle`
 from an observed cell count `Ncells0`.  In this example, we let `Ncells0 = 13`.
 
 # Building the epithelial cell growth example
+
+**TLDR: Set environment variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to the
+Chaste source and build directories, respectively, before configuring and
+building Pakman.  Alternatively, set the CMake variables `CHASTE_DIR` and
+`CHASTE_BUILD_DIR`.**
 
 In Chaste, a user project is developed in a directory under the `projects`
 directory of the Chaste source tree.  When building Chaste, the user project is
