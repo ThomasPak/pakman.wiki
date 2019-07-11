@@ -1,5 +1,5 @@
 This example shows how Pakman can be used to apply ABC methods to models
-implemented using existing scientific libraries.  Moreover, the example also
+implemented using existing scientific libraries.  Moreover, it also
 demonstrates how to handle the special case where the simulator itself uses
 MPI.  It is recommended that you go through the biased coin tutorials before
 starting this tutorial (see [Example: biased coin flip and ABC
@@ -8,13 +8,14 @@ and [Example: biased coin flip and ABC
 SMC](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-SMC)).
 
 We first give a brief introduction to the cell-based model of epithelial cell
-growth.  Because the epithelial cell growth model is implemented in Chaste, we
-explain how to build the example user executables in [Building the epithelial
-cell growth example](#building-the-epithelial-cell-growth-example).  Then, we
+growth in [Epithelial cell growth model](#epithelial-cell-growth-model).
+Because the epithelial cell growth model is implemented in Chaste, we explain
+how to build the example user executables in [Building the epithelial cell
+growth example](#building-the-epithelial-cell-growth-example).  Then, we
 discuss how we implement a [Standard simulator](#standard-simulator) that we
 can use with the `serial` master.  Because Chaste uses MPI internally, we
-cannot directly use the `mpi` master with the same simulator for reasons that
-we will explain in [MPI simulator](#mpi-simulator).
+cannot directly use the `mpi` master with the standard simulator for reasons
+that we will explain in [MPI simulator](#mpi-simulator).
 
 In this tutorial, we use **Chaste version 2017.1**.  This Chaste release can be
 found [here](https://github.com/Chaste/Chaste/releases/tag/2017.1).
@@ -25,7 +26,7 @@ directory**, and you are encouraged to try out the terminal commands as you go
 through the example.  Throughout the tutorial, we assume that the current
 directory is `build/examples/epithelial-cell-growth`.
 
-> Quick instructions to build the epithelial cell example: Set environment
+> Quick instructions to build the epithelial cell example: Set the environment
 > variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to the absolute paths of the
 > Chaste source and build directories, respectively, before configuring and
 > building Pakman.  Alternatively, set the CMake variables `CHASTE_DIR` and
@@ -39,7 +40,7 @@ represented by a two-dimensional polygon mesh, where each polygon corresponds
 to a cell.  The edges correspond to cell-cell boundaries and the vertices are
 intersections of cell-cell boundaries.
 
-The motion of vertices is determined by an equation of motion that models the
+The dynamics of vertices is determined by an equation of motion that models the
 interfacial tension between cells, as well as each cell's resistance to
 deformation.  Meanwhile, each cell is dividing, causing the tissue to grow.
 Details on vertex-based models of epithelial tissue growth can be found in
@@ -52,22 +53,22 @@ defined as `tcycle`, but the cell cycle proceeds in two phases.  First, a fixed
 time duration lasting one third of `tcycle` elapses without cell division.
 Then, the remainder of the cell cycle time is sampled from an exponential
 distribution with a mean equal to two thirds of `tcycle`.  When both phases
-have elapsed, the cell divides.  The following figure is an animation of an
-example model simulation.
+have elapsed, the cell divides.  The following figure is an animation of a
+model simulation.
 
 ![Cell growth video](images/cell-growth.gif)
 
-Since each cell divides at random times, the model is inherently stochastic.
-In this tutorial, we treat the average cell cycle time `tcycle` as an unknown
-parameter and the number of cells `Ncells` at the end of the simulation as the
-simulated data.  The task is thus to infer the average cell cycle time `tcycle`
-from an observed cell count `Ncells0`.  In this example, we let `Ncells0 = 13`.
+Since each cell divides at random times, the model is stochastic.  In this
+tutorial, we treat the average cell cycle time `tcycle` as an unknown parameter
+and the number of cells `Ncells` at the end of the simulation as the simulated
+data.  The task is thus to infer the average cell cycle time `tcycle` from an
+observed cell count `Ncells0`.  In this example, we let `Ncells0 = 13`.
 
 # Building the epithelial cell growth example
 
-**TLDR: Set environment variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to the
-absolute paths of the Chaste source and build directories, respectively, before
-configuring and building Pakman.  Alternatively, set the CMake variables
+**TLDR: Set the environment variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to
+the absolute paths of the Chaste source and build directories, respectively,
+before configuring and building Pakman.  Alternatively, set the CMake variables
 `CHASTE_DIR` and `CHASTE_BUILD_DIR`.**
 
 In Chaste, a user project is developed in a directory under the `projects`
@@ -76,21 +77,20 @@ recognised and built as part of Chaste.  See [this
 link](https://chaste.cs.ox.ac.uk/trac/wiki/ChasteGuides/UserProjects) for more
 information.
 
-We have implemented the cell growth model as the Chaste project named
+We have implemented the cell growth model as a Chaste project named
 `chaste-project` under the `examples/epithelial-cell-growth` directory in the
 Pakman source tree.  When running CMake on Pakman, CMake will automatically
 create a symbolic link under the Chaste `projects` directory that points to
 this Chaste project.  If a project with the name `chaste-project` already
-exists, it is overwritten.  In addition, an external `cmake` command is run on
-the Chaste build tree so that it is configured to build Pakman's
+exists, it is overwritten.  In addition, an external `cmake` command is
+executed on the Chaste build tree so that it is configured to build Pakman's
 `chaste-project`.
 
 Then, as part of the Pakman build, a custom CMake command visits the Chaste
 build folder and runs the appropriate command to build `chaste-project`.  The
-target executables are then copied to
-`examples/epithelial-cell-growth/cell-standard-simulator`, where they are used
-as user executables.  In other words, user executables are first built inside
-the Chaste build tree, then copied into the Pakman build tree.
+target executables are then copied to `examples/epithelial-cell-growth`, where
+they are used as user executables.  In other words, user executables are first
+built inside the Chaste build tree, then copied into the Pakman build tree.
 
 **The epithelial cell growth example can only be built if Pakman knows where
 the Chaste source and build directories are.**  If the environment variables
@@ -100,12 +100,12 @@ absolute paths.  Alternatively, they can be set as CMake variables by passing
 the flags `-DCHASTE_DIR=/path/to/Chaste/source/tree` and
 `-DCHASTE_BUILD_DIR=/path/to/Chaste/build/tree` to the CMake command when
 configuring the Pakman build tree.  The CMake variables override the
-environment variables if both are set.
+environment variables when both are set.
 
-If only `CHASTE_DIR` is set, Pakman will create its own Chaste build tree (this
-is slower than using a pre-existing Chaste build tree because Chaste has to be
-built from scratch).  If `CHASTE_DIR` is not set, then the epithelial cell
-growth example will be skipped entirely.
+If only `CHASTE_DIR` is set, then Pakman will create its own Chaste build tree
+(this is slower than using a pre-existing Chaste build tree because Chaste has
+to be built from scratch).  If `CHASTE_DIR` is not set, then the epithelial
+cell growth example will be skipped entirely.
 
 The optional CMake variable `CHASTE_BUILD_OPTIONS` allows the user to pass on
 additional flags to the Chaste build command.  For example, when using Makefile
@@ -114,8 +114,9 @@ used when building Chaste.
 
 For a full example, suppose that the Chaste source and build directory are
 `$HOME/Chaste` and `$HOME/chaste-build`, respectively.  Moreover, we want to
-pass the flag `-j6` to the Chaste build command.  Then the commands to build Pakman
-with the epithelial cell example are as follows:
+pass the flag `-j6` to the Chaste build command.  Then the commands to build
+Pakman with the epithelial cell example are as follows (assuming the initial
+working directory is the Pakman source directory):
 
 ```
 $ mkdir build
@@ -129,8 +130,9 @@ $ make
 As part of configuring the Pakman build tree (with the `cmake` command),  a
 symbolic link is made in `$HOME/Chaste/projects` that links to the Chaste
 project `examples/epithelial-cell-growth/chaste-project`.  In addition, in this
-stage CMake runs an external instance of CMake that configures the Chaste build
-tree.  The external CMake instance is invoked as follows:
+stage CMake runs an external instance of CMake that configures the Chaste
+build tree.  The external CMake instance performs the equivalent of the
+following commands:
 
 ```
 $ cd $HOME/chaste-build
@@ -144,8 +146,10 @@ Pakman build process involves executing the following external commands:
 
 ```
 $ cd $HOME/chaste-build
-$ make -j6
+$ make -j6 <target>...
 ```
+
+Here, `<target>...` represent the simulator executables.
 
 # Standard simulator
 
@@ -160,7 +164,7 @@ rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-an
 and [Example: biased coin flip and ABC
 SMC](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-SMC).
 
-The **simulator** user executable reads an `epsilon` and candidate parameter
+The **simulator** user executable reads an `epsilon` and a candidate parameter
 `tcycle*` from standard input and performs the following tasks:
 
 * Simulate the growth of epithelial cells with the given average cell cycle
@@ -182,7 +186,7 @@ Usage: ./cell-standard-simulator DATAFILE [--keep-testoutput]
 
 > The optional argument `--keep-testoutput` tells the executable to not remove
 > the data generated by Chaste after finishing the simulation.  If this
-> argument not given, it will be automatically removed.
+> argument not given, the Chaste data will be automatically removed.
 
 We assume that the observed cell count is `13`, so we save this in the text
 file `cell_count.txt` and run the simulator with `epsilon = 0` and `tcycle* =
@@ -208,11 +212,11 @@ Chaste warning: in file /home/thomas/Chaste/cell_based/src/simulation/numerical_
 In this case, we simulate a cell count of 12, so the simulator rejects the
 candidate parameter by writing `reject` to the standard output (stdout).
 However, Chaste also prints a warning to stdout.  When Pakman tries to parse
-the stdout of the simulator, this will result in an error because it cannot
-interpret this output.
+the stdout of the simulator directly, it will result in an error because Pakman
+cannot interpret the output.
 
 As a result, we need to wrap the executable in a shell script that redirects
-Chaste warnings to stderr before passing on the result to Pakman.  We do this
+Chaste warnings to stderr before passing on the stdout to Pakman.  We do this
 in the shell script `run-cell-standard-simulator.sh`:
 
 ```Bash
@@ -239,7 +243,7 @@ exit $EXIT_CODE
 > `cell_count.txt`.
 
 This script creates a temporary file to store the stdout of
-`cell-standard-simulator` and also saves its exit code.  It then writes the
+`cell-standard-simulator` and also saves its exit code.  It then writes any
 Chaste warnings to stderr and the rest to stdout.  The temporary file is
 removed and the script exits with the same exit code that
 `cell-standard-simulator` exited with.
@@ -251,10 +255,10 @@ generated by the executable.
 
 ## ABC rejection method
 
-We have named the user executable for the prior_sampler `cell-prior-sampler` to
+We have named the prior_sampler user executable `cell-prior-sampler` to
 distinguish it from the user executable in biased coin example (although the
 implementation is virtually the same).  Because our chosen prior distribution
-is a uniform distribution on the interval `[0, 25]`, we call it as
+is a uniform distribution on the interval `[0, 25]`, we invoke it as
 `./cell-prior-sampler 0 25`.  The command to run Pakman with the `serial`
 master and `rejection` controller is then:
 
@@ -284,10 +288,10 @@ tcycle
 > relative path to the Pakman executable is `../../src/pakman`.
 
 We have added the option `--ignore-errors` because in some rare instances
-Chaste simulations can fail and return with nonzero exit code.  By default,
-Pakman terminates when a simulation fails (i.e. when a simulator returns with a
-nonzero exit code).  We have added the option to ignore failed simulations when
-this behaviour is not desirable.
+Chaste simulations can fail because of numerical issues and return with nonzero
+exit code.  By default, Pakman terminates when a simulation fails (i.e. when a
+simulator returns with a nonzero exit code).  We have added the option to
+ignore failed simulations when this behaviour is not desirable.
 
 The executables for this example can be found in the directory
 `build/examples/epithelial-cell-growth`.  The script
@@ -302,7 +306,7 @@ obtained.
 
 The user executables for the prior_pdf, perturber, and perturbation_pdf are
 `cell-prior-pdf`, `cell-perturber`, and `cell-perturbation-pdf`, respectively.
-We chose a standard distribution as the perturbation kernel with a standard
+We chose a normal distribution as the perturbation kernel with a standard
 deviation of `1`, so we call the perturber and perturbation_pdf as
 `cell-perturber 1` and `cell-perturbation-pdf 1`, respectively.  The command to
 run Pakman with the `serial` master and `smc` controller is as follows:
@@ -346,9 +350,11 @@ obtained the following histogram.
 
 # MPI simulator
 
-When you try to use the `mpi` master with the simulator
-`cell-standard-simulator`, you will most likely get an error message of the
-following type:
+Ideally, we would take our standard simulator and run it with the `mpi` master,
+instantly parallelising the simulator over all available resources.  This is
+indeed the case for most simulators.  However, when you try this with the
+simulator `cell-standard-simulator`, you will most likely get an error message
+of the following type:
  
 ```
 $ mpiexec -n 1 ../../src/pakman mpi rejection \
@@ -376,38 +382,38 @@ Segmentation fault (core dumped)
 The reason for this is that Chaste uses the
 [PETSc](https://www.mcs.anl.gov/petsc/) library, which in turn uses MPI.  Even
 though the vertex-based model in Chaste is not parallelised, the use of the
-PETSc library means that MPI is always initialised when running a Chaste
-simulation.  This causes an error because an MPI application forking another
-MPI application is not defined by the [MPI
-standard](https://www.mpi-forum.org/docs/) and is not supported by current MPI
-libraries (and likely never will be).
+PETSc library means that MPI is always initialised when running a simulation in
+Chaste.  This causes an error because an MPI application forking another MPI
+application is not defined by the [MPI
+standard](https://www.mpi-forum.org/docs/) and is not supported by current
+MPI libraries (and likely never will be).
 
-Fortunately, there exists a mechanism native to the MPI standard that supports
-the creation of new processes.  In particular, the MPI function
-`MPI_Comm_spawn` allows you to spawn a new MPI process and provides an MPI
-communicator to communicate with the child MPI process after it has been
-created.
+Fortunately, there exists a mechanism native to the MPI standard for the
+creation of new processes.  In particular, the MPI function `MPI_Comm_spawn`
+allows you to spawn a new MPI process and provides an MPI communicator to
+communicate with the child MPI process after it has been created.
 
 However, in order to maintain portability, spawned MPI processes have certain
 limitations when it comes to process control.  Firstly, there is no way to
 force the termination of a process spawned using `MPI_Comm_spawn`.  When using
 a "standard" simulator, Pakman can send system signals to terminate Workers
-before they have finished their simulations, for example when an SMC generation
-has finished, or the requisite number of parameters have been accepted in ABC
-rejection.  This is not possible for spawned MPI processes however, so Pakman
-has no choice but to wait for the simulation to finish.
+before they have finished their simulations, for example when an ABC SMC
+generation has finished, or the requisite number of parameters have been
+accepted in ABC rejection.  This is not possible for spawned MPI processes
+however, so Pakman has no choice but to wait for the simulation to finish.
 
 Secondly, it is impossible to discard the standard error of process created
 using `MPI_Comm_spawn`, so the flag `--discard-child-stderr` does not have any
-effect.  Finally, spawned MPI processes cannot be wrapped in a shell script
+effect.  Thirdly, spawned MPI programs cannot be wrapped in a shell script
 because this is not defined by the MPI standard.
 
-In addition, using an MPI-based simulator with Pakman breaks the modular
-framework because now the communication between Pakman and the simulator has to
-happen through MPI.  Therefore, the protocol for communicating between Pakman
-and the simulator has to be compiled into the user executable.  So far, we have
-implemented the communication protocol as a C header and as a C++ header in
-`include/pakman_mpi_worker.h` and `include/PakmanMPIWorker.hpp`, respectively.
+Most importantly, using an MPI-based simulator with Pakman breaks Pakman's
+modular framework because now the communication between Pakman and the
+simulator has to happen through MPI.  Therefore, the protocol for communicating
+between Pakman and the simulator has to be compiled into the user executable.
+So far, we have implemented the communication protocol as a C header and as a
+C++ header in `include/pakman_mpi_worker.h` and `include/PakmanMPIWorker.hpp`,
+respectively.
 
 These headers define a **Pakman MPI Worker**.  The two roles of a Pakman MPI
 Worker are to communicate with Pakman and to run user-defined simulations.
@@ -441,7 +447,7 @@ int pakman_run_mpi_worker(
             const char *input_string, char **p_output_string));
 ```
 
-Hence the `main` body of an MPI simulator written in C should look like:
+Hence the `main` body of an MPI simulator written in C should look like this:
 
 
 ```C
@@ -480,8 +486,8 @@ from Pakman for every new simulation.
 
 When writing an MPI simulator in C++, the user can perfectly use
 `pakman_mpi_worker.h` as before.  However, it is also possible to use
-`PakmanMPIWorker.hpp`, which has the advantage that it does not require a
-function pointer, but rather an instantiation
+`PakmanMPIWorker.hpp`, which has the advantage that it is not constrained to
+function pointers, but rather accepts instantiations of the
 [`std::function`](http://www.cplusplus.com/reference/functional/function/)
 class.  This class can wrap any callable element, including function pointers.
 In our case, the expected `std::function` object is of the following type:
@@ -500,7 +506,7 @@ the MPI simulator, the user needs to call `PakmanMPIWorker::run()` on the
 created object.
 
 Assuming that the simulator function is defined as a normal function, the
-`main` body of an MPI simulator written with `PakmanMPIWorker` should look
+`main` body of an MPI simulator written with `PakmanMPIWorker.hpp` should look
 like:
 
 ```C++
@@ -549,6 +555,10 @@ Read epsilon and parameter from stdin, launch mpi simulator,
 and pass epsilon and parameter as input to mpi simulator.
 Once the mpi simulator has finished, print output to stdout.
 ```
+
+> Since we are in the directory `build/examples/epithelial-cell-growth`, the
+> relative path to the run-mpi-simulator executable is
+> `../../utils/run-mpi-simulator`.
 
 We test the MPI simulator `cell-mpi-simulator`:
 
