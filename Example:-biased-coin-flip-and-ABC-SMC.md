@@ -299,7 +299,7 @@ size of `N`.  We ran the ABC SMC algorithm for `N = 10000` and obtained the
 following histogram.  The histogram closely follows the analytical posterior,
 which validates our implementation.
 
-![Biased coin ABC SMC histogram](images/biased-coin-flip-smc-histogram.png)
+![Biased coin ABC SMC histogram](images/biased-coin-flip-smc-stdev-0.3-histogram.png)
 
 To use ABC SMC with the `mpi` master, follow the example in [Example: biased
 coin flip and ABC
