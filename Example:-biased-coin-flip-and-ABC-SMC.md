@@ -269,9 +269,9 @@ $ ../../src/pakman serial smc \
     --parameter-names=q \
     --simulator="python simulator.py heads.txt" \
     --prior-sampler="python prior-sampler.py 0 1" \
-    --perturber="python perturber.py 0.1" \
+    --perturber="python perturber.py 0.3" \
     --prior-pdf="python prior-pdf.py 0 1" \
-    --perturbation-pdf="python perturbation-pdf.py 0.1"
+    --perturbation-pdf="python perturbation-pdf.py 0.3"
 q
 0.194577975809
 0.33860352192
@@ -293,16 +293,17 @@ the results using `plot-histogram.py`, similarly to the ABC rejection method.
 We have also implemented an equivalent set of user executables in C++, which
 are used in the script `run-cpp-abc-smc-serial-example.sh`.
 
-By default, these scripts will use a population size of 10.  When you call them
-with an optional integer argument `N`, they will run ABC SMC with a population
-size of `N`.  We ran the ABC SMC algorithm for `N = 10000` and obtained the
-following histogram.  The histogram closely follows the analytical posterior,
-which validates our implementation.
+By default, these scripts will use a population size of 10 and a standard
+deviation of 0.3 for the perturbation kernel.  When you call them with the
+optional arguments `N` and `s`, they will run ABC SMC with a population size of
+`N` and a standard deviation of `s`.  We ran the ABC SMC algorithm for `N =
+10000, s = 0.3` and obtained the following histogram.  The histogram closely
+follows the analytical posterior, which validates our implementation.
 
 ![Biased coin ABC SMC histogram](images/biased-coin-flip-smc-stdev-0.3-histogram.png)
 
 To use ABC SMC with the `mpi` master, follow the example in [Example: biased
 coin flip and ABC
 rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection).
-The choice of master and controller are independent, so you can use any
+The choice of master and controller is independent, so you can use any
 controller with both the `serial` master and the `mpi` master.
