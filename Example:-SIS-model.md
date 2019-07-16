@@ -108,6 +108,52 @@ individually and multiplying them together.
 
 ## Prior_sampler
 
+As opposed to the biased coin example, the prior_sampler for the SIS model
+draws from two independent uniform distributions and outputs two parameters.
+These parameters are written to the same line and are separated by a space to
+indicate that they are two parameters that make up one parameter vector.  This
+is implemented in the Python script `prior-sampler.py` as follows:
+
+```Python
+from numpy.random import uniform
+from sys import argv, stdout, stderr
+
+# Process arguments
+if len(argv) != 5:
+    stderr.write("Usage: {} BETA_LOW BETA_HIGH GAMMA_LOW GAMMA_HIGH\n"
+            "Sample from two uniform distributions; one with lower bound\n"
+            "BETA_LOW and upper bound BETA_HIGH, and one with lower bound\n"
+            "GAMMA_LOW and upper bound GAMMA_HIGH.\n".format(argv[0]))
+
+    exit(1)
+
+beta_low = float(argv[1])
+beta_high = float(argv[2])
+gamma_low = float(argv[3])
+gamma_high = float(argv[4])
+
+# Sample from uniform distribution for beta
+beta_sampled = uniform(low=beta_low, high=beta_high)
+
+# Sample from uniform distribution for gamma
+gamma_sampled = uniform(low=gamma_low, high=gamma_high)
+
+# Print sampled parameters
+stdout.write("{} {}\n".format(beta_sampled, gamma_sampled))
+```
+
+We test the Python script as follows:
+
+```
+$ python prior-sampler.py
+Usage: prior-sampler.py BETA_LOW BETA_HIGH GAMMA_LOW GAMMA_HIGH
+Sample from two uniform distributions; one with lower bound
+BETA_LOW and upper bound BETA_HIGH, and one with lower bound
+GAMMA_LOW and upper bound GAMMA_HIGH.
+$ python prior-sampler.py 0 0.06 0 2
+0.00288758949225 0.818143398066
+```
+
 ## Prior_pdf
 
 ## Perturber
