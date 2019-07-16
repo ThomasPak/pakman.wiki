@@ -49,6 +49,16 @@ figure shows an example simulation of how these populations evolve over time.
 
 ![SIS trace](images/SIS_trace.png)
 
+To plot SIS traces like the figure above, we have provided the script
+`make-sis-trace.sh`.  This script runs a simulation of the SIS model, saves the
+trace and plots the results.
+
+```
+$ ./make-sis-trace.sh
+Trace saved in S_trace.txt
+Trace plot saved in SIS_trace.png
+```
+
 ## Likelihood
 
 The transition rate matrix for this process, `Q(β, γ)`, is a tridiagonal matrix
@@ -368,11 +378,11 @@ Enter parameters                            # stderr
 
 ## Simulator
 
-Since the simulation is much more complex than in the biased coin example, we
-will only show the most important parts of `simulator.py` here.  We let `beta`
-and `gamma` represent `β` and `γ`, respectively, and denote the initial number
-of suceptible and infected individuals by `S0` and `I0`, respectively.  Also,
-`tend` is the duration of the simulation and `Nobs` is the number of
+Since the SIS model is significantly more complex than the biased coin example,
+we will break down the most important parts of `simulator.py` here.  We let
+`beta` and `gamma` represent `β` and `γ`, respectively, and denote the initial
+number of suceptible and infected individuals by `S0` and `I0`, respectively.
+Also, `tend` is the duration of the simulation and `Nobs` is the number of
 observations made in that time.  The Python function that performs the
 simulation and runs the Gillespie algorithm is as follows:
 
