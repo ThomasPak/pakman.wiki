@@ -66,10 +66,10 @@ observed cell count `Ncells0`.  In this example, we let `Ncells0 = 13`.
 
 # Building the epithelial cell growth example
 
-**TLDR: Set the environment variables `CHASTE_DIR` and `CHASTE_BUILD_DIR` to
-the absolute paths of the Chaste source and build directories, respectively,
-before configuring and building Pakman.  Alternatively, set the CMake variables
-`CHASTE_DIR` and `CHASTE_BUILD_DIR`.**
+**Quick instructions: Set the environment variables `CHASTE_DIR` and
+`CHASTE_BUILD_DIR` to the absolute paths of the Chaste source and build
+directories, respectively, before configuring and building Pakman.
+Alternatively, set the CMake variables `CHASTE_DIR` and `CHASTE_BUILD_DIR`.**
 
 In Chaste, a user project is developed in a directory under the `projects`
 directory of the Chaste source tree.  When building Chaste, the user project is
@@ -312,7 +312,7 @@ deviation of `1`, so we call the perturber and perturbation_pdf as
 run Pakman with the `serial` master and `smc` controller is as follows:
 
 ```
-$ ../../src/pakman" serial smc \
+$ ../../src/pakman serial smc \
     --discard-child-stderr \
     --ignore-errors \
     --population-size=10 \
