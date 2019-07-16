@@ -289,6 +289,83 @@ Generation: 0                           # stderr
 
 ## Perturbation_pdf
 
+As in biased coin example, the user executable perturbation_pdf reads in a list
+of parameter vectors.  In this case each line contains a parameter vector
+consisting of two components.  The perturbation probability density is
+calculated for each component separately, because the components were perturbed
+independently.  The final joint probability density is the product of these
+probability densities.  This is implemented in the Python script
+`perturbation-pdf.py` as follows:
+
+```Python
+from numpy import pi, sqrt, exp
+from sys import argv, stdin, stdout, stderr
+
+# Process arguments
+if len(argv) != 3:
+    stderr.write("Usage: {} STDEV1 STDEV2\n"
+            "Return probability densities of joint normal distributions centered \n"
+            "on given parameters for the perturbed parameter \n"
+            "and with standard deviations STDEV1 and STDEV2\n".format(argv[0]))
+
+    exit(1)
+
+stdev1 = float(argv[1])
+stdev2 = float(argv[2])
+
+# Read generation t and perturbed parameter from stdin
+stderr.write("Enter t\n")
+t = int(stdin.readline())
+
+stderr.write("Enter beta_perturbed and gamma_perturbed\n")
+beta_perturbed, gamma_perturbed = \
+        [ float(num) for num in stdin.readline().split() ]
+
+# Define normal pdf
+normal_pdf = lambda mu, stdev, x: 1.0 / sqrt(2 * pi * stdev**2) * \
+        exp( - (x - mu)**2 / (2.0 * stdev**2))
+
+# Return normal_pdf for every parameter
+stderr.write("Enter parameters\n")
+beta_array = []
+gamma_array = []
+for line in stdin:
+    beta, gamma = [ float(num) for num in line.split() ]
+    beta_array.append(beta)
+    gamma_array.append(gamma)
+
+for beta, gamma in zip(beta_array, gamma_array):
+    pdf1 = normal_pdf(beta, stdev1, beta_perturbed)
+    pdf2 = normal_pdf(gamma, stdev2, gamma_perturbed)
+    pdf = pdf1 * pdf2
+    stdout.write("{}\n".format(pdf))
+```
+ We test this Python script as follows:
+
+```
+$ python perturbation-pdf.py
+Usage: perturbation-pdf.py STDEV1 STDEV2
+Return probability densities of joint normal distributions centered
+on given parameters for the perturbed parameter
+and with standard deviations STDEV1 and STDEV2
+$ python perturbation-pdf.py 0.006 0.2
+Enter t                                     # stderr
+0                                           # stdin
+Enter beta_perturbed and gamma_perturbed    # stderr
+0.03 1                                      # stdin
+Enter parameters                            # stderr
+0.01 0.1                                    # stdin
+0.03 1                                      # stdin
+0.05 1.9                                    # stdin
+2.0542823492779302e-05                      # stdout
+132.62911924324612                          # stdout
+2.0542823492779248e-05                      # stdout
+```
+
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.  Note that we need to give the terminal end-of-file
+> signal using \<CTRL-D\>, else the script keeps waiting for input.
+
 ## Simulator
 
 # Running the ABC rejection method
