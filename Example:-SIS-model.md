@@ -219,6 +219,74 @@ vector falls within the domain, and `0` otherwise.
 
 ## Perturber
 
+After reading in the generation counter `generation_t`, the perturber accepts a
+source parameter vector (composed of `β` and `γ`).  The two components are
+perturbed separately, but returned as a single parameter vector.  This is implemented
+in `perturber.py` as follows:
+
+```Python
+from numpy.random import normal
+from sys import argv, stdin, stdout, stderr
+
+# Process arguments
+if len(argv) != 3:
+    stderr.write("Usage: {} STDEV1 STDEV2\n"
+            "Perturb two parameters by drawing "
+            "from normal distributions\n"
+            "centered on the given parameters "
+            "and with standard deviations\n"
+            "STDEV1 and STDEV2, respectively.\n".format(argv[0]))
+
+    exit(1)
+
+stdev1 = float(argv[1])
+stdev2 = float(argv[2])
+
+# Read generation t and parameter from stdin
+stderr.write("Enter t\n")
+t = int(stdin.readline())
+
+stderr.write("Enter beta and gamma\n")
+beta, gamma = [ float(num) for num in stdin.readline().split() ]
+
+# Print some information
+stderr.write("Generation: {}\n".format(t))
+
+# Perturb parameter
+beta_perturbed = normal(loc=beta, scale=stdev1)
+gamma_perturbed = normal(loc=gamma, scale=stdev2)
+
+# Print perturbed parameter
+stdout.write("{} {}\n".format(beta_perturbed, gamma_perturbed))
+```
+
+We test this Python script as follows:
+
+```
+$ python perturber.py
+Usage: perturber.py STDEV1 STDEV2
+Perturb two parameters by drawing from normal distributions
+centered on the given parameters and with standard deviations
+STDEV1 and STDEV2, respectively.
+$ python perturber.py 0.006 0.2
+Enter t                                 # stderr
+0                                       # stdin
+Enter beta and gamma                    # stderr
+0.03 1                                  # stdin
+Generation: 0                           # stderr
+0.03922182880532897 1.038393447422634   # stdout
+$ python perturber.py 0.006 0.2
+Enter t                                 # stderr
+0                                       # stdin
+Enter beta and gamma                    # stderr
+0.03 1                                  # stdin
+Generation: 0                           # stderr
+0.040789310853273655 1.0843037733012426 # stdout
+```
+
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.
+
 ## Perturbation_pdf
 
 ## Simulator
