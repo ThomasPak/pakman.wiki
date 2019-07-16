@@ -156,6 +156,67 @@ $ python prior-sampler.py 0 0.06 0 2
 
 ## Prior_pdf
 
+Conversely, the user executable prior_pdf now expects to receive one parameter
+vector, composed of two parameter components, on a single input line.  The
+probability density is a scalar value however, so it will return only a single
+number.  This is implemented in the Python script `prior-pdf.py` as follows:
+
+```Python
+from sys import argv, stdin, stdout, stderr
+
+# Process arguments
+if len(argv) != 5:
+    stderr.write("Usage: {} BETA_LOW BETA_HIGH GAMMA_LOW GAMMA_HIGH\n"
+            "Return probability density of prior distribution with\n"
+            "uniformly distributed beta with lower bound BETA_LOW and upper BETA_HIGH,\n"
+            "and uniformly distributed gamma with lower bound GAMMA_LOW and upper GAMMA_HIGH,\n"
+            "for given parameter\n".format(argv[0]))
+
+    exit(1)
+
+beta_low = float(argv[1])
+beta_high = float(argv[2])
+gamma_low = float(argv[3])
+gamma_high = float(argv[4])
+
+# Read parameter from stdin
+stderr.write("Enter beta and gamma\n")
+beta, gamma = [ float(num) for num in stdin.readline().split() ]
+
+# Check if beta, gamma is within bounds
+if beta_low <= beta and beta <= beta_high \
+        and gamma_low <= gamma and gamma <= gamma_high:
+            density = 1.0 / (beta_high - beta_low) / (gamma_high - gamma_low)
+            stdout.write("{}\n".format(density))
+else:
+    stdout.write("0\n")
+```
+
+We test the Python script as follows:
+
+```
+$ python prior-pdf.py
+Usage: /home/thomas/pakman/examples/sis-model/prior-pdf.py BETA_LOW BETA_HIGH GAMMA_LOW GAMMA_HIGH
+Return probability density of prior distribution with
+uniformly distributed beta with lower bound BETA_LOW and upper BETA_HIGH,
+and uniformly distributed gamma with lower bound GAMMA_LOW and upper GAMMA_HIGH,
+for given parameter
+$ python prior-pdf.py 0 0.06 0 2
+Enter beta and gamma    # stderr
+0.03 1                  # stdin
+8.333333333333334       # stdout
+$ python prior-pdf.py 0 0.06 0 2
+Enter beta and gamma    # stderr
+0.07 3                  # stdin
+0                       # stdout
+```
+
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.
+
+As expected, the script returns a nonzero probability density if the parameter
+vector falls within the domain, and `0` otherwise.
+
 ## Perturber
 
 ## Perturbation_pdf
