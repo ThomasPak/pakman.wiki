@@ -368,6 +368,130 @@ Enter parameters                            # stderr
 
 ## Simulator
 
+Since the simulation is much more complex than in the biased coin example, we
+will only show the most important parts of `simulator.py` here.  We let `beta`
+and `gamma` represent `β` and `γ`, respectively, and denote the initial number
+of suceptible and infected individuals by `S0` and `I0`, respectively.  Also,
+`tend` is the duration of the simulation and `Nobs` is the number of
+observations made in that time.  The Python function that performs the
+simulation and runs the Gillespie algorithm is as follows:
+
+```Python
+def run_SIS_simulation(beta, gamma, S0, I0, tend, Nobs):
+
+    # Initialize arrays
+    t = [0.0]
+    S = [S0]
+    I = [I0]
+
+    # Run Gillespie algorithm
+    while t[-1] <= tend:
+
+        # If I == 0, the total propensity will be zero and no more reactions
+        # can occur
+        if I[-1] == 0:
+            break
+
+        # Sample two uniformly distributed variables
+        r1, r2 = uniform(size=2)
+
+        # Compute propensities
+        a1 = beta * S[-1] * I[-1]
+        a2 = gamma * I[-1]
+        a0 = a1 + a2
+
+        # Compute waiting time
+        twait = 1.0 / a0 * log(1.0 / r1)
+        t.append(t[-1] + twait)
+
+        # Choose reaction
+        if r2 * a0 < a1:
+            # S + I --> 2I
+            S.append(S[-1] - 1)
+            I.append(I[-1] + 1)
+        else:
+            S.append(S[-1] + 1)
+            I.append(I[-1] - 1)
+```
+
+After running the Gillespie algorithm, we sample the number of susceptible
+people at the desired time points:
+
+```
+    # Extract S at desired time points
+    S_sim = []
+    dt = tend / Nobs
+    tnow = dt
+
+    S_idx = 0
+    t_idx = 0
+
+    while len(S_sim) < Nobs:
+        # If end of array has been reached, break out of loop
+        if t_idx + 1 == len(t):
+            break
+
+        # Check if current time point is between t[t_idx] and t[t_idx + 1]
+        if t[t_idx] < tnow and tnow <= t[t_idx + 1]:
+            S_sim.append(S[S_idx])
+            tnow += dt
+        else:
+            t_idx += 1
+            S_idx += 1
+
+    # Fill in remaining entries
+    S_sim += [ S[-1] for i in range(Nobs - len(S_sim)) ]
+
+    return S_sim
+```
+
+Also, the distance function is implemented by the following function:
+
+```Python
+def distance(S_obs, S_sim):
+    return sqrt(sum((obs - sim)**2 for obs, sim in zip(S_obs, S_sim)))
+```
+
+We test the script `simulator.py` as follows:
+
+```
+$ python simulator.py
+Usage: simulator.py S0 I0 TEND NOBS DATAFILE
+Read S and I counts from DATAFILE, epsilon and parameters beta and gamma from stdin,
+run simulation and output whether parameter is accepted or rejected
+```
+
+Similarly to the biased coin flip example, the simulator requires a data file
+containing the observed data.  We generated synthetic data with the parameters
+`β = 0.003` and `γ = 0.1` to serve as our observed data, and saved them in the
+file `S_data.txt`.
+
+```
+$ cat S_data.txt
+98
+95
+87
+74
+59
+44
+35
+39
+32
+38
+$ python simulator.py 100 1 40 10 S_data.txt
+Enter epsilon                                           # stderr
+0                                                       # stdin
+Enter beta and gamma                                    # stderr
+0.003 0.1                                               # stdin
+Observed S: [98, 95, 87, 74, 59, 44, 35, 39, 32, 38]    # stderr
+Simulated S: [98, 87, 71, 58, 56, 44, 39, 40, 39, 31]   # stderr
+L2 difference: 26.457513110645905                       # stderr
+reject                                                  # stdout
+```
+
+> Comments were added to show to which device (stdin, stdout or stderr) each
+> line was written to.
+
 # Running the ABC rejection method
 
 # Running the ABC SMC method
