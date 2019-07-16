@@ -367,8 +367,8 @@ plotting code with the Python script `plot-histogram.py`, also in
 `build/examples/biased-coin-flip`.
 
 In addition, an equivalent set of user executables was written in C++ that
-performs same the tasks, also located in `build/examples/biased-coin-flip`.
-They can be similarly tested by executing
+performs the same tasks, but more efficiently, also located in
+`build/examples/biased-coin-flip`.  They can be similarly tested by executing
 `run-cpp-abc-rejection-serial-example.sh`.
 
 By default, these scripts will only generate 10 accepted parameters.  When you

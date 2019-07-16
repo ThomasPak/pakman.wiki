@@ -566,6 +566,72 @@ reject                                                  # stdout
 
 # Running the ABC rejection method
 
-Some text.  More text.
+Putting everything together, the command to run Pakman with the `serial` master
+and `rejection` controller on the SIS model with a tolerance of 75 is as follows:
+
+```
+../../src/pakman serial rejection \
+    --discard-child-stderr \
+    --number-accept=10 \
+    --epsilon=75 \
+    --parameter-names=beta,gamma \
+    --simulator="python simulator.py 100 1 40 10 S_data.txt" \
+    --prior-sampler="python prior-sampler.py 0 0.06 0 2"
+beta,gamma
+0.00641621844445,0.374312066015
+0.0109599724994,0.732783947446
+0.0272597433994,1.34894210434
+0.0257602230033,1.21424307506
+0.00616684525594,0.165643366869
+0.0370692285816,1.83653934207
+0.0355401932351,1.86045133535
+0.0344779901553,1.9147311011
+0.0103012808202,0.513343620904
+0.0286314013537,1.87137300378
+```
+
+> Since we are in the directory `build/examples/sis-model`, the relative
+> path to the Pakman executable is `../../src/pakman`.
+
+Note that we need to provide a comma-separated list of parameter names, one for
+each component of the parameter vector.  These parameter names are then used in
+the header of the Pakman output.  In addition, in the output the parameter
+vectors are printed line by line and within each line the parameter components
+are separated with commas.
+
+The Python scripts for this example can be found in the directory
+`build/examples/sis-model`.  The script
+`run-python-abc-rejection-serial-example.sh` will run the above command and
+save the accepted parameters in a text file.  The accepted parameters are then
+plotted in a histogram, alongside the analytical solution.  We implemented the
+plotting code with the Python script `plot-histogram.py`, also in
+`build/examples/sis-model`.
+
+In addition, an equivalent set of user executables was written in C++ that
+performs the same tasks, also located in `build/examples/sis-model`.  They can
+be similarly tested by executing `run-cpp-abc-rejection-serial-example.sh`.
+
+By default, these scripts will only generate 10 accepted parameters.  When you
+call them with an optional integer argument `N`, they will run ABC rejection
+until `N` accepted parameters have been obtained.  We ran the ABC rejection
+algorithm for `N = 10000` and obtained the following histogram.
+
+![SIS model ABC rejection histogram](images/sis-rejection-histogram.png)
+
+The figures show that the approximate posterior and analytical posterior are
+very different.  This is because the chosen tolerance of 75 is relatively
+large.  Even with a large tolerance however, we note that we only achieved an
+acceptance rate of 2.50%.
+
+The reason for the small acceptance rate is that there is a large discrepancy
+between the prior and approximate posterior distribution.  Only a narrow slice
+through parameter space has a significant posterior density, so all parameters
+sampled outside of this slice are rejected.
+
+As we decrease the tolerance, we expect this slice to become even narrower,
+eventually matching the analytical posterior as the tolerance approaches zero.
+However, because the posterior density will then be concentrated in an even
+smaller region, the acceptance rate will diminish accordingly and the ABC
+rejection method will become impractically inefficient.
 
 # Running the ABC SMC method
