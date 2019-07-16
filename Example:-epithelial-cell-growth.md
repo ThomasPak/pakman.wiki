@@ -149,7 +149,7 @@ $ cd $HOME/chaste-build
 $ make -j6 <target>...
 ```
 
-Here, `<target>...` represent the simulator executables.
+Here, `<target>...` represents the simulator executables.
 
 # Standard simulator
 
