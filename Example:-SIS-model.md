@@ -28,6 +28,25 @@ assume that the current directory is `build/examples/sis-model`.
 
 # SIS model
 
+The SIS model is a dynamic model for modelling the spread of an infectious
+disease that confers no immunity to the host after recovery.  Representing
+susceptible individuals by `S` and infected individuals by `I`, the SIS model
+is given by
+
+![SIS reactions](images/sis-reactions.png)
+
+where `β` and `γ` are the contact rate and the recovery rate, respectively.
+The first reaction represents infection of a susceptible individual by an
+infected individual and the second reaction describes the recovery of an
+infected individual.
+
+We assume that there are initially 100 susceptible individuals and one infected
+individual and we model the evolution of the system as a discrete-state
+continuous-time Markov process.  The following figure shows an example
+simulation of how these populations evolve over time.
+
+![SIS trace](images/SIS_trace.png)
+
 ## Likelihood
 
 ## Prior distribution
