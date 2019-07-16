@@ -379,12 +379,17 @@ Enter parameters                            # stderr
 ## Simulator
 
 Since the SIS model is significantly more complex than the biased coin example,
-we will break down the most important parts of `simulator.py` here.  We let
-`beta` and `gamma` represent `β` and `γ`, respectively, and denote the initial
-number of suceptible and infected individuals by `S0` and `I0`, respectively.
-Also, `tend` is the duration of the simulation and `Nobs` is the number of
-observations made in that time.  The Python function that performs the
-simulation and runs the Gillespie algorithm is as follows:
+we encapsulated the task of simulation and data comparison into the Python
+functions `run_SIS_simulation()` and `distance()`, respectively.  We discuss
+these functions separately before showing how the final SIS simulator is
+implemented in `simulator.py`.
+
+We let `beta` and `gamma` represent `β` and `γ`, respectively, and denote the
+initial number of suceptible and infected individuals by `S0` and `I0`,
+respectively.  Also, `tend` is the duration of the simulation and `Nobs` is the
+number of observations made in that time.  The Python function
+`run_SIS_simulation()` that runs the Gillespie algorithm to simulate the SIS
+model is implemented as follows:
 
 ```Python
 def run_SIS_simulation(beta, gamma, S0, I0, tend, Nobs):
@@ -425,9 +430,9 @@ def run_SIS_simulation(beta, gamma, S0, I0, tend, Nobs):
 ```
 
 After running the Gillespie algorithm, we sample the number of susceptible
-people at the desired time points:
+people at the observation time points and return the simulated data:
 
-```
+```Python
     # Extract S at desired time points
     S_sim = []
     dt = tend / Nobs
@@ -455,11 +460,68 @@ people at the desired time points:
     return S_sim
 ```
 
-Also, the distance function is implemented by the following function:
+The distance function `distance()` is implemented as follows:
 
 ```Python
 def distance(S_obs, S_sim):
     return sqrt(sum((obs - sim)**2 for obs, sim in zip(S_obs, S_sim)))
+```
+
+The simulator is then implemented in  `simulator.py` as follows (the
+definitions of the `run_SIS_simulation()` and `distance()` functions were
+omitted for brevity):
+
+```Python
+from numpy.random import uniform
+from numpy import log, sqrt
+from sys import argv, stdin, stdout, stderr
+
+# Process arguments
+if len(argv) < 6:
+    stderr.write("Usage: {} S0 I0 TEND NOBS DATAFILE\n"
+            "Read S and I counts from DATAFILE, "
+            "epsilon and parameters beta and gamma from stdin,\n"
+            "run simulation and output whether "
+            "parameter is accepted or rejected\n".format(argv[0]))
+
+    exit(1)
+
+S0 = int(argv[1])
+I0 = int(argv[2])
+tend = float(argv[3])
+Nobs = int(argv[4])
+
+datafile = argv[5]
+
+# Read epsilon and q from stdin
+stderr.write("Enter epsilon\n");
+epsilon = int(stdin.readline())
+
+stderr.write("Enter beta and gamma\n");
+beta, gamma = [ float(num) for num in stdin.readline().split() ]
+
+# Read datafile into array of S counts
+S_obs = []
+with open(datafile, 'r') as dfile:
+    for line in dfile:
+        S_obs.append(int(line))
+
+# Run simulation
+S_sim = run_SIS_simulation(beta, gamma, S0, I0, tend, Nobs)
+
+# Compute distance
+dist = distance(S_obs, S_sim)
+
+# Print some information
+stderr.write("Observed S: {}\n".format(S_obs))
+stderr.write("Simulated S: {}\n".format(S_sim))
+stderr.write("L2 difference: {}\n".format(dist))
+
+# If absolute difference is less or equal than epsilon, accept, else reject.
+if dist <= epsilon:
+    stdout.write("accept\n")
+else:
+    stdout.write("reject\n")
 ```
 
 We test the script `simulator.py` as follows:
