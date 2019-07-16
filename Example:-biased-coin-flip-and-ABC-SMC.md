@@ -237,7 +237,7 @@ Enter q_perturbed   # stderr
 Enter parameters    # stderr
 0.25                # stdin
 0.5                 # stdin
-0.75                # stdin + <CTRL-D> + <CTRL-D>
+0.75                # stdin + <CTRL-D>
 0.175283004936      # stdout
 3.98942280401       # stdout
 0.175283004936      # stdout
@@ -245,7 +245,7 @@ Enter parameters    # stderr
 
 > Comments were added to show to which device (stdin, stdout or stderr) each
 > line was written to.  Note that we need to give the terminal end-of-file
-> signals using \<CTRL-D\>, else the script keeps waiting for input.
+> signal using \<CTRL-D\>, else the script keeps waiting for input.
 
 # Running the ABC SMC method
 
