@@ -83,7 +83,10 @@ parameter separately.  We choose the uniform distribution over the domain `[0,
 
 ## Data comparison
 
-The simulated data 
+The simulated data `D*` is the simulated time series `S*(t1), S*(t2), ...,
+S*(t10)`.  We define the distance function between observed and simulated data
+using the sum of squared errors: `d(D0, D*) = sqrt((S0(t1) - S*(t1))^2 +
+(S0(t2) - S*(t2))^2 + ... + (S0(t10) - S*(t10))^2)`.
 
 ## Perturbation kernel
 
