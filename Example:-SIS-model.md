@@ -620,7 +620,7 @@ algorithm for `N = 10000` and obtained the following histogram.
 
 The figures show that the approximate posterior and analytical posterior are
 very different.  This is because the chosen tolerance of 75 is relatively
-large.  Even with a large tolerance however, we note that we only achieved an
+large.  Even with a large tolerance however, we note that we only achieve an
 acceptance rate of 2.50%.
 
 The reason for the small acceptance rate is that there is a large discrepancy
@@ -634,4 +634,67 @@ However, because the posterior density will then be concentrated in an even
 smaller region, the acceptance rate will diminish accordingly and the ABC
 rejection method will become impractically inefficient.
 
+To use ABC rejection with the `mpi` master, follow the example in [Example:
+biased coin flip and ABC
+rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection).
+The choice of master and controller is independent, so you can use any
+controller with both the `serial` master and the `mpi` master.
+
 # Running the ABC SMC method
+
+The command to run Pakman with the `serial` master and `smc` controller on the
+SIS model with a tolerance series of `75, 70, ..., 35` is as follows:
+
+```
+$ ../../src/pakman serial smc \
+    --discard-child-stderr \
+    --population-size=10 \
+    --epsilon=75,70,65,60,55,50,45,40,35 \
+    --parameter-names=beta,gamma \
+    --simulator="python simulator.py 100 1 40 10 S_data.txt" \
+    --prior-sampler="python prior-sampler.py 0 0.06 0 2" \
+    --perturber="python perturber.py 0.006 0.2" \
+    --prior-pdf="python prior-pdf.py 0 0.06 0 2" \
+    --perturbation-pdf="python perturbation-pdf.py 0.006 0.2"
+beta,gamma
+0.0028122644078366751,0.057962790808343212
+0.0022535246548511289,0.036860001793463271
+0.0027042280257998396,0.062877182948033544
+0.0022925277022066998,0.046951272141728284
+0.0059726281735692369,0.2480921205039528
+0.0050987432690141731,0.14731024860891806
+0.0041380089428690618,0.14340383905937104
+0.0033258440448476279,0.10047110680163816
+0.005368186947666163,0.28622718880025555
+0.0021363833477543344,0.049778768916003413
+```
+
+> Since we are in the directory `build/examples/sis-model`, the relative
+> path to the Pakman executable is `../../src/pakman`.
+
+The script `run-python-abc-smc-serial-example.sh` runs this example, and plots
+the results using `plot-histogram.py`, similarly to the ABC rejection method.
+We have also implemented an equivalent set of user executables in C++, which
+are used in the script `run-cpp-abc-smc-serial-example.sh`.
+
+By default, these scripts will use a population size of 10.  When you call them with the
+optional argument `N`, they will run ABC SMC with a population size of
+`N`.  We ran the ABC SMC algorithm for `N =
+10000` and obtained the following histogram.
+
+![SIS model ABC SMC histogram](images/sis-abc-smc-histogram.png)
+
+Even though the distributions do not match perfectly, with a target tolerance
+of 35, the approximate posterior distribution shows much more overlap with the
+analytical posterior than for a tolerance of 75.  The posterior samples are now
+concentrated in a much smaller region than before.  Moreover, because the ABC
+SMC method gradually evolves a population of parameters to the target
+distribution, the acceptance rate at each generation remained relatively
+consistent.  Hence, the ABC SMC method performed much better than the ABC
+rejection method.
+
+To use ABC SMC with the `mpi` master, follow the example in [Example: biased
+coin flip and ABC
+rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection).
+The choice of master and controller is independent, so you can use any
+controller with both the `serial` master and the `mpi` master.

@@ -255,11 +255,11 @@ rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-an
 we are now ready to run the ABC SMC method on the biased coin problem.  All the
 Python scripts can be found in the directory `build/examples/biased-coin-flip`.
 
-Since we want to use the ABC SMC method, we have to specify the `smc` controller
-when calling Pakman.  In addition, we need to specify the user executables
-specific to the ABC SMC methods.  Furthermore, we choose the tolerance series
-`epsilon0 = 2, epsilon1 = 1, epsilon2 = 0` such that the target tolerance is
-`0`.  The example command is then:
+Since we want to use the ABC SMC method, we have to specify the `smc`
+controller when calling Pakman.  In addition, we need to specify the user
+executables specific to the ABC SMC methods.  Furthermore, we choose the
+tolerance series `2, 1, 0` such that the target tolerance is `0`.  The example
+command is then:
 
 ```
 $ ../../src/pakman serial smc \
