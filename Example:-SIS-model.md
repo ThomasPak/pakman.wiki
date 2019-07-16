@@ -81,6 +81,10 @@ and `γ` independent random variables and define a prior distribution on each
 parameter separately.  We choose the uniform distribution over the domain `[0,
 0.06]` for `β` and the uniform distribution over the domain `[0, 2]` for `γ`.
 
+Because we consider `β` and `γ` independent variables, we compute the joint
+prior probability density by calculating the prior probability densities for
+each parameter individually and multiplying them together.
+
 ## Data comparison
 
 The simulated data `D*` is the simulated time series `S*(t1), S*(t2), ...,
@@ -89,6 +93,16 @@ using the sum of squared errors: `d(D0, D*) = sqrt((S0(t1) - S*(t1))^2 +
 (S0(t2) - S*(t2))^2 + ... + (S0(t10) - S*(t10))^2)`.
 
 ## Perturbation kernel
+
+As in the prior distribution, a multidimensional parameter space requires a
+joint distribution for the perturbation kernel.  We choose to perturb `β` and
+`γ` independently, each by a normal distribution centered on the source
+parameter.  The standard deviations used to perturb `β` and `γ` are `0.006` and
+`0.2`, respectively.
+
+Because we perturb `β` and `γ` independently, we obtain the joint perturbation
+probability density by calculating the probability densities for each parameter
+individually and multiplying them together.
 
 # Implementation
 
