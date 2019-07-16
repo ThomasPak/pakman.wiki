@@ -42,8 +42,10 @@ infected individual.
 
 We assume that there are initially 100 susceptible individuals and one infected
 individual and we model the evolution of the system as a discrete-state
-continuous-time Markov process.  The following figure shows an example
-simulation of how these populations evolve over time.
+continuous-time Markov process.  We use the [Gillespie
+algorithm](https://en.wikipedia.org/wiki/Gillespie_algorithm) to compute
+statistically correct realisations of this Markov process.  The following
+figure shows an example simulation of how these populations evolve over time.
 
 ![SIS trace](images/SIS_trace.png)
 
@@ -60,11 +62,10 @@ function.  Thus, if we take the `m`th element of the distribution `P(t, k, β,
 susceptible people (i.e. `S(t) = m`), conditional on `S(s) = k`.
 
 We assume that we observe the population at times `t1 = 4, t2 = 8, ..., t10 =
-40`.  The data `D` thus consist of the time series `Sobs(t1), Sobs(t2), ...,
-Sobs(t10)`.  Using the result in the previous paragraph, we derive the
-analytical likelihood as `L(β, γ; D) = p(Sobs(t1), t1 | Sobs(t0), t0; β, γ) *
-p(Sobs(t2), t2 | Sobs(t1), t1; β, γ) * ... * p(Sobs(t10), t10 | Sobs(t9), t9;
-β, γ)`.
+40`.  The data `D0` thus consist of the time series `S0(t1), S0(t2), ...,
+S0(t10)`.  Using the result in the previous paragraph, we derive the analytical
+likelihood as `L(β, γ; D) = p(S0(t1), t1 | S0(t0), t0; β, γ) * p(S0(t2), t2 |
+S0(t1), t1; β, γ) * ... * p(S0(t10), t10 | S0(t9), t9; β, γ)`.
 
 In order to evaluate the analytical likelihood, we used the
 [SciPy](https://scipy.org/) function
@@ -74,7 +75,15 @@ Our implementation is found in
 
 ## Prior distribution
 
+Since we have a two-dimensional parameter space, we need to define a joint
+prior distribution over `β` and `γ`.  To keep things simple, we consider `β`
+and `γ` independent random variables and define a prior distribution on each
+parameter separately.  We choose the uniform distribution over the domain `[0,
+0.06]` for `β` and the uniform distribution over the domain `[0, 2]` for `γ`.
+
 ## Data comparison
+
+The simulated data 
 
 ## Perturbation kernel
 
