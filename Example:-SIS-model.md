@@ -533,10 +533,10 @@ Read S and I counts from DATAFILE, epsilon and parameters beta and gamma from st
 run simulation and output whether parameter is accepted or rejected
 ```
 
-Similarly to the biased coin flip example, the simulator requires a data file
-containing the observed data.  We generated synthetic data with the parameters
-`β = 0.003` and `γ = 0.1` to serve as our observed data, and saved them in the
-file `S_data.txt`.
+Similarly to the biased coin flip example, the simulator requires a data file,
+specified in the command-line arguments, containing the observed data.  We
+generated synthetic data with the parameters `β = 0.003` and `γ = 0.1` to serve
+as our observed data, and saved them in the file `S_data.txt`.
 
 ```
 $ cat S_data.txt
@@ -565,5 +565,7 @@ reject                                                  # stdout
 > line was written to.
 
 # Running the ABC rejection method
+
+Some text.  More text.
 
 # Running the ABC SMC method
