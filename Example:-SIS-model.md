@@ -61,15 +61,22 @@ Trace plot saved in SIS_trace.png
 
 ## Likelihood
 
-The transition rate matrix for this process, `Q(β, γ)`, is a tridiagonal matrix
-that depends only on the parameters `β` and `γ`.  Thus, if we observe `k`
-susceptible individuals at time `s`, we can compute the probability
-distribution over all possible states for any time `t > s` as `P(t, k, β, γ) =
-exp(Q(β, γ)(t - s))K`, where the `k`th element of the column vector `K` is one
-and all other elements are zero, and where `exp` is the matrix exponentiation
-function.  Thus, if we take the `m`th element of the distribution `P(t, k, β,
-γ)`, we obtain the probability that the population has evolved to `m`
-susceptible people (i.e. `S(t) = m`), conditional on `S(s) = k`.
+The transition rate matrix for this Markov process, `Q(β, γ)`, is a tridiagonal
+matrix that depends only on the parameters `β` and `γ`.  The dimension of `Q(β,
+γ)` is the number of all possible discrete states.  In our case, the states
+range from the population being free of disease (`S = 0`), to everyone being
+infected (`S = 101`).  There are therefore 102 possible states and `Q(β, γ)` is
+a 102-by-102 matrix.
+
+Thus, if we observe `k` susceptible individuals at time `s`, we can compute the
+probability distribution over all possible states for any time `t > s` as `P(t,
+k, β, γ) = exp(Q(β, γ)(t - s))K`, where the `k + 1`th element of the column
+vector `K` is one and all other elements are zero, and where `exp` is the
+matrix exponentiation function (we consider the `k + 1`th element, because the
+first element of `K` corresponds to the state `S = 0`, not `S = 1`).
+Furthermore, taking the `m + 1`th element of the distribution `P(t, k, β, γ)`,
+we obtain the probability that the population has evolved to `m` susceptible
+people (i.e.  `S(t) = m`), conditional on `S(s) = k`.
 
 We assume that we observe the population at times `t1 = 4, t2 = 8, ..., t10 =
 40`.  The data `D0` thus consist of the time series `S0(t1), S0(t2), ...,
@@ -99,8 +106,8 @@ each parameter individually and multiplying them together.
 
 The simulated data `D*` is the simulated time series `S*(t1), S*(t2), ...,
 S*(t10)`.  We define the distance function between observed and simulated data
-using the sum of squared errors: `d(D0, D*) = sqrt((S0(t1) - S*(t1))^2 +
-(S0(t2) - S*(t2))^2 + ... + (S0(t10) - S*(t10))^2)`.
+as the square root of the sum of squared errors: `d(D0, D*) = sqrt((S0(t1) -
+S*(t1))^2 + (S0(t2) - S*(t2))^2 + ... + (S0(t10) - S*(t10))^2)`.
 
 ## Perturbation kernel
 
