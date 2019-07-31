@@ -396,7 +396,7 @@ communicate with the child MPI process after it has been created.
 Accordingly, we have implemented the Pakman--Worker communication protocol in
 MPI.  Instructions on how to make an MPI simulator can be found in the code
 documentation (see
-[here](https://codedocs.xyz/ThomasPak/pakman/mpi-simulator.html).  In summary,
+[here](https://codedocs.xyz/ThomasPak/pakman/mpi-simulator.html)).  In summary,
 the headers `include/pakman_mpi_worker.h` and `include/PakmanMPIWorker.hpp` let
 you write an MPI simulator by defining a function that performs the same tasks
 as a standard simulator user executable.
