@@ -17,3 +17,6 @@ for an example of an MPI simulator.
 
 The Pakman user executable API is documented in [User executable
 API](https://github.com/ThomasPak/pakman/wiki/User-executable-API).
+
+**Developers**: code documentation can be found
+[here](https://codedocs.xyz/ThomasPak/pakman/).
