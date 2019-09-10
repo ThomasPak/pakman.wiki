@@ -577,7 +577,7 @@ Putting everything together, the command to run Pakman with the `serial` master
 and `rejection` controller on the SIS model with a tolerance of 75 is as follows:
 
 ```
-../../src/pakman serial rejection \
+$ ../../src/pakman serial rejection \
     --discard-child-stderr \
     --number-accept=10 \
     --epsilon=75 \
