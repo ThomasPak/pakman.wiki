@@ -415,9 +415,14 @@ does.  This executable can be found in
 
 ```
 $ ../../utils/run-mpi-simulator
-Usage: run-mpi-simulator <mpi simulator> <mpi simulator args>...
-Read epsilon and parameter from stdin, launch mpi simulator,
+Usage: run-mpi-simulator <input file> <mpi simulator> <mpi simulator args>...
+
+Read epsilon and parameter from input file, launch mpi simulator,
 and pass epsilon and parameter as input to mpi simulator.
+
+The epsilon value should be on the first line of the input file.
+The parameter value should be on the second line of the input file.
+
 Once the mpi simulator has finished, print output to stdout.
 ```
 
@@ -425,19 +430,20 @@ Once the mpi simulator has finished, print output to stdout.
 > relative path to the run-mpi-simulator executable is
 > `../../utils/run-mpi-simulator`.
 
-We test the MPI simulator `cell-mpi-simulator`:
+We test the MPI simulator `cell-mpi-simulator` with tolerance `0` and cell
+cycle time `15`:
 
 ```
-$ mpiexec -n 1 ../../utils/run-mpi-simulator ./cell-mpi-simulator cell_count.txt
-0               # stdin
-15              # stdin
+$ echo 0 > input.txt
+$ echo 15 >> input.txt
+$ mpiexec -n 1 ../../utils/run-mpi-simulator input.txt ./cell-mpi-simulator cell_count.txt
 Epsilon: 0      # stderr
 Tcycle: 15      # stderr
-Temporary directory: /home/thomas/pakman-build/examples/epithelial-cell-growth/testoutput/tmp.fWXm27    # stderr
+Temporary directory: /home/thomas/testoutput/tmp.QLFE6x # stderr
 Observed cell count: 13     # stderr
-Simulated cell count: 17    # stderr
+Simulated cell count: 15    # stderr
 reject                      # stdout
-Chaste warning: in file /home/thomas/Chaste/cell_based/src/simulation/numerical_methods/AbstractNumericalMethod.cpp at line 183: Vertices are moving more than half the CellRearrangementThreshold. This could cause elements to become inverted so the motion has been restricted. Use a smaller timestep to avoid these warnings. # stdout 
+Chaste warning: in file /home/thomas/Chaste/cell_based/src/simulation/numerical_methods/AbstractNumericalMethod.cpp at line 183: Vertices are moving more than half the CellRearrangementThreshold. This could cause elements to become inverted so the motion has been restricted. Use a smaller timestep to avoid these warnings. # stdout
 ```
 
 > Comments were added to show to which device (stdin, stdout or stderr) each
@@ -448,11 +454,9 @@ by an MPI simulator.  Therefore, we have added an optional `--silent` flag to
 that prevents the simulator from writing to stderr.
 
 ```
-$ mpiexec -n 1 ../../utils/run-mpi-simulator ./cell-mpi-simulator cell_count.txt --silent
-0               # stdin
-15              # stdin
+$ mpiexec -n 1 ../../utils/run-mpi-simulator input.txt ./cell-mpi-simulator cell_count.txt --silent
 reject          # stdout
-Chaste warning: in file /home/thomas/Chaste/cell_based/src/simulation/numerical_methods/AbstractNumericalMethod.cpp at line 183: Vertices are moving more than half the CellRearrangementThreshold. This could cause elements to become inverted so the motion has been restricted. Use a smaller timestep to avoid these warnings. # stdout 
+Chaste warning: in file /home/thomas/Chaste/cell_based/src/simulation/numerical_methods/AbstractNumericalMethod.cpp at line 183: Vertices are moving more than half the CellRearrangementThreshold. This could cause elements to become inverted so the motion has been restricted. Use a smaller timestep to avoid these warnings. # stdout
 ```
 
 This does not get rid of the Chaste warnings written to stdout, as that is
