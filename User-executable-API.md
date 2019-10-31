@@ -19,12 +19,12 @@ simulation_result
 must be formatted as `simulation_result`, *`newline`*.  Omitting any newline,
 including the newline of the last line, will result in errors.
 
-[Simulator](#simulator)
-[Prior_sampler](#prior_sampler)
-[Perturber](#perturber)
-[Prior_pdf](#prior_pdf)
-[Perturbation_pdf](#perturbation_pdf)
-[Generator](#generator)
+* [Simulator](#simulator)
+* [Prior_sampler](#prior_sampler)
+* [Perturber](#perturber)
+* [Prior_pdf](#prior_pdf)
+* [Perturbation_pdf](#perturbation_pdf)
+* [Generator](#generator)
 
 # Simulator
 
