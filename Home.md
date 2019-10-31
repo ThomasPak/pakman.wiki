@@ -1,6 +1,6 @@
 Welcome to the Pakman wiki!
 
-## Examples
+### Examples
 
 To get started with Pakman, the examples [Example: biased coin flip and ABC
 rejection](https://github.com/ThomasPak/pakman/wiki/Example:-biased-coin-flip-and-ABC-rejection)
@@ -17,7 +17,7 @@ If your simulator uses MPI, see [Example: epithelial cell
 growth](https://github.com/ThomasPak/pakman/wiki/Example:-epithelial-cell-growth)
 for an example of an MPI simulator.
 
-## Documentation
+### Documentation
 
 The Pakman user executable API is documented in [User executable
 API](https://github.com/ThomasPak/pakman/wiki/User-executable-API).
