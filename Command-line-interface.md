@@ -14,13 +14,14 @@ master runs all simulations sequentially, while the `mpi` master parallelises
 instances of the simulator using MPI.
 
 The *controller* argument controls which simulations are executed based on a
-chosen inference algorithm.  For example, the `rejection` controller performs
-the ABC rejection algorithm.
+chosen inference algorithm.  For example, the `rejection` controller samples
+parameters to simulate according to the ABC rejection algorithm.
 
 The choices of master and controller are independent.  Moreover, the required
 and optional arguments that Pakman accepts depends on the master and
 controller.  Each master and controller has its own help message with a
-description of its arguments that can be invoked using the following commands
+description of its arguments.  These help messages are invoked using the
+following commands:
 
 ```
 $ pakman <master> --help
@@ -28,8 +29,8 @@ $ pakman <controller> --help
 $ pakman <master> <controller> --help
 ```
 
-In addition, Pakman has a set of general options that always apply, regardless
-of the master and controller used.  They are also given by the command `pakman
+In addition, Pakman has a set of general options that apply regardless of the
+master and controller used.  They are also given by the command `pakman
 --help`:
 
 ```
