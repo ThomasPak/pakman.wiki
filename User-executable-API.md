@@ -19,7 +19,7 @@ simulation_result
 must be formatted as `simulation_result`, *`newline`*.  Omitting any newline,
 including the newline of the last line, will result in errors.
 
-Table of contents:
+### Table of contents:
 
 * [Simulator](#simulator)
 * [Prior_sampler](#prior_sampler)
