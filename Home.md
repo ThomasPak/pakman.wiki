@@ -19,6 +19,9 @@ for an example of an MPI simulator.
 
 ### Documentation
 
+The Pakman command-line interface is documented in [Command line
+interface](https://github.com/ThomasPak/pakman/wiki/Command-line-interface).
+
 The Pakman user executable API is documented in [User executable
 API](https://github.com/ThomasPak/pakman/wiki/User-executable-API).
 
