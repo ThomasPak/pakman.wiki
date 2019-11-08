@@ -17,7 +17,7 @@ If your simulator uses MPI, see [Example: epithelial cell
 growth](https://github.com/ThomasPak/pakman/wiki/Example:-epithelial-cell-growth)
 for an example of an MPI simulator.
 
-### Documentation
+### Reference
 
 The Pakman command-line interface is documented in [Command line
 interface](https://github.com/ThomasPak/pakman/wiki/Command-line-interface).
@@ -27,3 +27,9 @@ API](https://github.com/ThomasPak/pakman/wiki/User-executable-API).
 
 **Developers**: code documentation can be found
 [here](https://codedocs.xyz/ThomasPak/pakman/).
+
+### Benchmarks
+
+See [Benchmark: HPC
+cluster](https://github.com/ThomasPak/pakman/wiki/Benchmark:-HPC-cluster) for a
+performance benchmark of Pakman on a HPC cluster.
