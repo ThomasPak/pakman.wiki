@@ -9,3 +9,4 @@ Examples:
 Reference:
 - [[Command line interface|Command line interface]]
 - [[User executable API|User executable API]]
+- [Code documentation](https://codedocs.xyz/ThomasPak/pakman/)
